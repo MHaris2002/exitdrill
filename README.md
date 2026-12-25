@@ -51,3 +51,25 @@ Muhammad Haris, MBCS
 ## Licence
 
 All rights reserved pending a formal licensing decision.
+
+## Local Development
+
+### Installation
+
+    python3.13 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -e ".[dev]"
+
+### Run the Backend
+
+    python -m uvicorn backend.app.main:app --reload
+
+API documentation: http://127.0.0.1:8000/docs
+
+### Run Tests
+
+    python -m pytest -v
+
+The backend uses a local SQLite database that is
+automatically initialised on application startup.
+

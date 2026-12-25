@@ -1,0 +1,42 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from sqlalchemy.orm import sessionmaker
+
+from backend.app import models
+from backend.app.api import router
+from backend.app.database import (
+    Base,
+    build_engine,
+    get_database_url,
+)
+
+
+def create_app(database_url: str | None = None) -> FastAPI:
+    engine = build_engine(database_url or get_database_url())
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        try:
+            Base.metadata.create_all(bind=engine)
+            yield
+        finally:
+            engine.dispose()
+
+    application = FastAPI(
+        title="ExitDrill API",
+        description="Business operational resilience platform",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+
+    application.state.session_factory = sessionmaker(
+        bind=engine
+    )
+
+    application.include_router(router)
+
+    return application
+
+
+app = create_app()

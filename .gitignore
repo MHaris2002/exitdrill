@@ -236,3 +236,6 @@ uploads/
 recovery_exports/
 datasets/customer/
 .DS_Store
+
+# Local database state
+/data/
