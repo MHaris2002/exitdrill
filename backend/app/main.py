@@ -1,3 +1,6 @@
+from backend.app.report_api import router as report_router
+from backend.app import simulation_models
+from backend.app.simulation_api import router as simulation_router
 from backend.app import graph_models
 from backend.app.graph_api import router as graph_router
 from contextlib import asynccontextmanager
@@ -40,6 +43,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
     application.include_router(router)
     application.include_router(dataset_router)
     application.include_router(graph_router)
+    application.include_router(simulation_router)
+    application.include_router(report_router)
 
     return application
 
