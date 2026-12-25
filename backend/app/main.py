@@ -1,3 +1,5 @@
+from backend.app import graph_models
+from backend.app.graph_api import router as graph_router
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -37,6 +39,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     application.include_router(router)
     application.include_router(dataset_router)
+    application.include_router(graph_router)
 
     return application
 
