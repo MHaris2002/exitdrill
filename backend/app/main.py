@@ -3,8 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
-from backend.app import models
+from backend.app import models, dataset_models
 from backend.app.api import router
+from backend.app.dataset_api import router as dataset_router
 from backend.app.database import (
     Base,
     build_engine,
@@ -35,6 +36,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     )
 
     application.include_router(router)
+    application.include_router(dataset_router)
 
     return application
 

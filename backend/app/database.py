@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 
 from fastapi import Request
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
@@ -29,11 +29,21 @@ def build_engine(database_url: str):
     if database_url.startswith("sqlite:"):
         connect_args["check_same_thread"] = False
 
-    return create_engine(
+    engine = create_engine(
         database_url,
         connect_args=connect_args,
         pool_pre_ping=True,
     )
+
+    if database_url.startswith("sqlite:"):
+
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, connection_record):
+            cursor = connection.cursor()
+            cursor.execute("PRAGMA foreign_keys = ON")
+            cursor.close()
+
+    return engine
 
 
 def get_session(request: Request):
