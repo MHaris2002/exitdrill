@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ExitDrill local environment and sensitive data
+.venv/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+node_modules/
+dist/
+uploads/
+recovery_exports/
+datasets/customer/
+.DS_Store
