@@ -23,7 +23,10 @@ from backend.app.dataset_schemas import (
 from backend.app.engine.ingestion import (
     IngestionError,
     MAX_FILE_BYTES,
-    parse_csv,
+)
+from backend.app.engine.formats import (
+    SUPPORTED_EXTENSIONS,
+    parse_dataset,
 )
 from backend.app.models import Workspace
 
@@ -94,12 +97,12 @@ def upload_dataset(
     ).name
 
     if (
-        not filename.lower().endswith(".csv")
+        PurePosixPath(filename).suffix.lower() not in SUPPORTED_EXTENSIONS
         or len(filename) > 255
     ):
         raise HTTPException(
             status_code=415,
-            detail="A valid CSV file is required",
+            detail="A valid CSV, JSON or XLSX file is required",
         )
 
     if snapshot_at is not None:
@@ -120,7 +123,7 @@ def upload_dataset(
         )
 
     try:
-        parsed = parse_csv(content)
+        parsed = parse_dataset(filename, content)
     except IngestionError as exc:
         raise HTTPException(
             status_code=422,
