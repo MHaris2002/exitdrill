@@ -1,0 +1,238 @@
+export type Availability =
+  | 'available'
+  | 'unavailable'
+  | 'unknown'
+
+export interface Workspace {
+  id: string
+  name: string
+  created_at: string
+}
+
+export interface Dataset {
+  id: string
+  name: string
+  source_system: string
+  source_filename: string
+  row_count: number
+  snapshot_at: string | null
+  imported_at: string
+}
+
+export interface DependencyGraph {
+  id: string
+  name: string
+  created_at: string
+}
+
+export interface RecoveryPolicy {
+  id: string
+  name: string
+  created_at: string
+}
+
+export interface SimulationSummary {
+  id: string
+  graph_id: string
+  name: string
+  engine_version: string
+  failed_node_ids: string[]
+  created_at: string
+}
+
+export interface StatusCounts {
+  available: number
+  unavailable: number
+  unknown: number
+  total: number
+}
+
+export interface ImpactSummary {
+  baseline: StatusCounts
+  scenario: StatusCounts
+  available_to_unavailable: string[]
+  available_to_unknown: string[]
+  unknown_to_unavailable: string[]
+  unchanged: string[]
+}
+
+export interface NodeImpact {
+  node_id: string
+  label: string
+  kind: string
+  critical: boolean
+  forced_failure: boolean
+
+  baseline: {
+    status: Availability
+  }
+
+  scenario: {
+    status: Availability
+  }
+
+  transition: string
+}
+
+export interface Simulation extends SimulationSummary {
+  result: {
+    nodes: NodeImpact[]
+    all_nodes: ImpactSummary
+    critical_processes: ImpactSummary
+    assumption: string
+  }
+}
+
+export interface EvidenceDecision {
+  node_id: string
+  dataset_id: string | null
+  verification_status: string | null
+  effective_state: Availability
+  reason: string
+}
+
+export interface EvidenceSimulation {
+  simulation: Simulation
+  decisions: EvidenceDecision[]
+}
+
+async function request<T>(
+  path: string,
+  options?: RequestInit,
+): Promise<T> {
+
+  const response = await fetch(path, options)
+
+  const body = await response.json().catch(
+    () => null
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      typeof body?.detail === 'string'
+        ? body.detail
+        : `API request failed (${response.status})`
+    )
+  }
+
+  if (body === null) {
+    throw new Error('Invalid API response')
+  }
+
+  return body as T
+}
+
+function workspacePath(workspaceId: string) {
+  return `/api/v1/workspaces/${workspaceId}`
+}
+
+function graphPath(
+  workspaceId: string,
+  graphId: string,
+) {
+  return (
+    `${workspacePath(workspaceId)}` +
+    `/dependency-graphs/${graphId}`
+  )
+}
+
+export const api = {
+
+  workspaces(signal?: AbortSignal) {
+    return request<Workspace[]>(
+      '/api/v1/workspaces',
+      { signal },
+    )
+  },
+
+  createWorkspace(name: string) {
+    return request<Workspace>(
+      '/api/v1/workspaces',
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json',
+        },
+
+        body: JSON.stringify({ name }),
+      },
+    )
+  },
+
+  datasets(
+    workspaceId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<Dataset[]>(
+      `${workspacePath(workspaceId)}/datasets?limit=100`,
+      { signal },
+    )
+  },
+
+  graphs(
+    workspaceId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<DependencyGraph[]>(
+      `${workspacePath(workspaceId)}/dependency-graphs?limit=100`,
+      { signal },
+    )
+  },
+
+  policies(
+    workspaceId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<RecoveryPolicy[]>(
+      `${workspacePath(workspaceId)}/recovery-policies?limit=100`,
+      { signal },
+    )
+  },
+
+  simulations(
+    workspaceId: string,
+    graphId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<SimulationSummary[]>(
+      `${graphPath(workspaceId, graphId)}/simulations?limit=20`,
+      { signal },
+    )
+  },
+
+  simulation(
+    workspaceId: string,
+    graphId: string,
+    simulationId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<Simulation>(
+      `${graphPath(workspaceId, graphId)}/simulations/${simulationId}`,
+      { signal },
+    )
+  },
+
+  evidenceSimulation(
+    workspaceId: string,
+    graphId: string,
+    simulationId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<EvidenceSimulation>(
+      `${graphPath(workspaceId, graphId)}/evidence-simulations/${simulationId}`,
+      { signal },
+    )
+  },
+
+  reportUrl(
+    workspaceId: string,
+    graphId: string,
+    simulationId: string,
+  ) {
+    return (
+      `${graphPath(workspaceId, graphId)}` +
+      `/simulations/${simulationId}/report/download`
+    )
+  },
+}
