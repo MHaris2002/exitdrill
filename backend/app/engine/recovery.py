@@ -131,7 +131,7 @@ def validate_columns(
 
 
 def validate_policy(
-    dataset: DatasetEvidence,
+    dataset: DatasetEvidence | None,
     policy: RecoveryPolicy,
 ):
     validate_columns(
@@ -188,7 +188,7 @@ def validate_policy(
                 "Relationship key lengths must match"
             )
 
-        if rule.reference_dataset_id == dataset.dataset_id:
+        if dataset is not None and rule.reference_dataset_id == dataset.dataset_id:
             raise RecoveryError(
                 "A dataset cannot provide its own "
                 "independent reference evidence"
