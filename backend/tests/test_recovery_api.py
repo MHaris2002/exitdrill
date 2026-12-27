@@ -444,3 +444,383 @@ def test_evidence_resource_limits(
     )
 
     assert response.status_code == 413
+
+
+def evidence_graph(client, workspace_id, dataset_id):
+
+    response = client.post(
+        f"/api/v1/workspaces/{workspace_id}/dependency-graphs",
+        json={
+            "name": "Evidence-Linked Operations",
+            "nodes": [
+                {
+                    "id": "crm",
+                    "label": "CRM",
+                    "kind": "system",
+                },
+                {
+                    "id": "backup",
+                    "label": "Customer Backup",
+                    "kind": "dataset",
+                    "dataset_id": dataset_id,
+                },
+                {
+                    "id": "scheduler",
+                    "label": "Scheduling System",
+                    "kind": "system",
+                },
+                {
+                    "id": "dispatch",
+                    "label": "Job Dispatch",
+                    "kind": "process",
+                    "critical": True,
+                },
+            ],
+            "requirements": [
+                {
+                    "dependent_id": "dispatch",
+                    "group_id": "customer-data",
+                    "prerequisite_ids": [
+                        "crm",
+                        "backup",
+                    ],
+                },
+                {
+                    "dependent_id": "dispatch",
+                    "group_id": "scheduling",
+                    "prerequisite_ids": [
+                        "scheduler"
+                    ],
+                },
+            ],
+        },
+    )
+
+    assert response.status_code == 201, response.text
+
+    return response.json()["id"]
+
+
+def evidence_url(workspace_id, graph_id):
+
+    return (
+        f"/api/v1/workspaces/{workspace_id}"
+        f"/dependency-graphs/{graph_id}"
+        "/evidence-simulations"
+    )
+
+
+def evidence_setup(
+    client,
+    content=b"id,name\nC001,Demo Customer\n",
+    **policy_changes,
+):
+    workspace_id = workspace(client)
+
+    candidate = upload(
+        client,
+        workspace_id,
+        content,
+    )
+
+    policy = create_policy(
+        client,
+        workspace_id,
+        **policy_changes,
+    )
+
+    assert policy.status_code == 201
+
+    policy_id = policy.json()["id"]
+
+    run = client.post(
+        run_url(workspace_id, policy_id),
+        json={
+            "dataset_id": candidate["id"],
+        },
+    )
+
+    assert run.status_code == 201
+
+    graph_id = evidence_graph(
+        client,
+        workspace_id,
+        candidate["id"],
+    )
+
+    payload = {
+        "name": "CRM Outage",
+        "failed_node_ids": ["crm"],
+
+        "baseline_states": {
+            "crm": "available",
+            "scheduler": "available",
+        },
+
+        "evidence_links": [
+            {
+                "node_id": "backup",
+                "policy_id": policy_id,
+                "run_id": run.json()["id"],
+            },
+        ],
+    }
+
+    return (
+        workspace_id,
+        graph_id,
+        candidate,
+        payload,
+    )
+
+
+def test_evidence_failed_backup_blocks_continuity(client):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client,
+        b"id,name\nC001,\n",
+    )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 201, response.text
+
+    result = response.json()
+
+    assert result["decisions"][0]["effective_state"] == (
+        "unavailable"
+    )
+
+    critical = result["simulation"]["result"][
+        "critical_processes"
+    ]
+
+    assert critical["available_to_unavailable"] == [
+        "dispatch"
+    ]
+
+
+def test_evidence_passing_backup_preserves_continuity(client):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client
+    )
+
+    url = evidence_url(
+        workspace_id,
+        graph_id,
+    )
+
+    response = client.post(
+        url,
+        json=payload,
+    )
+
+    assert response.status_code == 201, response.text
+
+    result = response.json()
+
+    assert result["decisions"][0]["effective_state"] == (
+        "available"
+    )
+
+    critical = result["simulation"]["result"][
+        "critical_processes"
+    ]
+
+    assert critical["scenario"]["available"] == 1
+
+    simulation_id = result["simulation"]["id"]
+
+    detail = client.get(
+        f"{url}/{simulation_id}"
+    )
+
+    assert detail.status_code == 200
+    assert detail.json() == result
+
+    report = client.get(
+        f"/api/v1/workspaces/{workspace_id}"
+        f"/dependency-graphs/{graph_id}"
+        f"/simulations/{simulation_id}/report"
+    )
+
+    assert report.status_code == 200
+
+    assert "verification evidence" in (
+        report.json()["assumption"]
+    )
+
+
+def test_missing_evidence_remains_unknown(client):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client
+    )
+
+    payload["evidence_links"] = []
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 201
+
+    result = response.json()
+
+    assert result["decisions"][0]["effective_state"] == (
+        "unknown"
+    )
+
+    critical = result["simulation"]["result"][
+        "critical_processes"
+    ]
+
+    assert critical["scenario"]["unknown"] == 1
+
+
+def test_unknown_verification_propagates(client):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client,
+        max_snapshot_age_minutes=60,
+    )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 201
+
+    assert response.json()["decisions"][0][
+        "effective_state"
+    ] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "invalid_case",
+    [
+        "baseline_override",
+        "duplicate_link",
+        "non_dataset_link",
+        "unknown_link",
+    ],
+)
+def test_invalid_evidence_configuration(
+    client,
+    invalid_case,
+):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client
+    )
+
+    if invalid_case == "baseline_override":
+        payload["baseline_states"]["backup"] = (
+            "available"
+        )
+
+    elif invalid_case == "duplicate_link":
+        payload["evidence_links"].append(
+            payload["evidence_links"][0].copy()
+        )
+
+    elif invalid_case == "non_dataset_link":
+        payload["evidence_links"][0]["node_id"] = (
+            "scheduler"
+        )
+
+    else:
+        payload["evidence_links"][0]["node_id"] = (
+            "missing"
+        )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 422
+
+
+def test_evidence_wrong_dataset_rejected(client):
+
+    workspace_id, _, _, payload = evidence_setup(
+        client
+    )
+
+    different_dataset = upload(
+        client,
+        workspace_id,
+        b"id,name\nC002,Other Customer\n",
+    )
+
+    graph_id = evidence_graph(
+        client,
+        workspace_id,
+        different_dataset["id"],
+    )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 422
+
+
+def test_cross_workspace_evidence_rejected(client):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client
+    )
+
+    _, _, _, other_payload = evidence_setup(
+        client
+    )
+
+    payload["evidence_links"] = (
+        other_payload["evidence_links"]
+    )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 404
+
+
+def test_evidence_simulation_scope(client):
+
+    workspace_id, graph_id, _, payload = evidence_setup(
+        client
+    )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 201
+
+    simulation_id = response.json()[
+        "simulation"
+    ]["id"]
+
+    other_workspace = workspace(
+        client,
+        "Other Business",
+    )
+
+    response = client.get(
+        f"{evidence_url(other_workspace, graph_id)}"
+        f"/{simulation_id}"
+    )
+
+    assert response.status_code == 404
