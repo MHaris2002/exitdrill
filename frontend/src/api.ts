@@ -225,6 +225,44 @@ export const api = {
     )
   },
 
+
+  dataset(
+    workspaceId: string,
+    datasetId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<DatasetDetail>(
+      `${workspacePath(workspaceId)}/datasets/${datasetId}`,
+      { signal },
+    )
+  },
+
+  datasetRecords(
+    workspaceId: string,
+    datasetId: string,
+    offset = 0,
+    limit = 20,
+    signal?: AbortSignal,
+  ) {
+    return request<DatasetRecordsPage>(
+      `${workspacePath(workspaceId)}/datasets/${datasetId}/records?offset=${offset}&limit=${limit}`,
+      { signal },
+    )
+  },
+
+  uploadDataset(
+    workspaceId: string,
+    formData: FormData,
+  ) {
+    return request<DatasetDetail>(
+      `${workspacePath(workspaceId)}/datasets`,
+      {
+        method: 'POST',
+        body: formData,
+      },
+    )
+  },
+
   reportUrl(
     workspaceId: string,
     graphId: string,
@@ -235,4 +273,24 @@ export const api = {
       `/simulations/${simulationId}/report/download`
     )
   },
+}
+
+
+export interface DatasetDetail extends Dataset {
+  columns: string[]
+  original_columns: string[]
+  checksum: string
+  size_bytes: number
+}
+
+export interface DatasetRecord {
+  row_number: number
+  data: Record<string, string | null>
+}
+
+export interface DatasetRecordsPage {
+  total: number
+  offset: number
+  limit: number
+  records: DatasetRecord[]
 }
