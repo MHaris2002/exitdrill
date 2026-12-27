@@ -74,7 +74,7 @@ export default function GraphDetail({
         </div>
       </header>
 
-      <div className="metrics-grid">
+      <div className="metrics-grid four-metric-grid">
         <Metric
           label="Components"
           value={analysis.node_count}

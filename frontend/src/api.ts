@@ -287,6 +287,55 @@ export const api = {
     )
   },
 
+
+  recoveryPolicy(workspaceId: string, policyId: string, signal?: AbortSignal) {
+    return request<PolicyDetail>(
+      `${workspacePath(workspaceId)}/recovery-policies/${policyId}`,
+      { signal }
+    )
+  },
+
+  createRecoveryPolicy(workspaceId: string, name: string, config: PolicyConfig) {
+    return request<PolicyDetail>(
+      `${workspacePath(workspaceId)}/recovery-policies`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, config }),
+      }
+    )
+  },
+
+  recoveryRuns(workspaceId: string, policyId: string, signal?: AbortSignal) {
+    return request<RecoveryRunSummary[]>(
+      `${workspacePath(workspaceId)}/recovery-policies/${policyId}/runs?limit=100`,
+      { signal }
+    )
+  },
+
+  executeRecovery(workspaceId: string, policyId: string, datasetId: string) {
+    return request<RecoveryRunDetail>(
+      `${workspacePath(workspaceId)}/recovery-policies/${policyId}/runs`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataset_id: datasetId }),
+      }
+    )
+  },
+
+  recoveryRun(
+    workspaceId: string,
+    policyId: string,
+    runId: string,
+    signal?: AbortSignal
+  ) {
+    return request<RecoveryRunDetail>(
+      `${workspacePath(workspaceId)}/recovery-policies/${policyId}/runs/${runId}`,
+      { signal }
+    )
+  },
+
   reportUrl(
     workspaceId: string,
     graphId: string,
@@ -360,4 +409,72 @@ export interface GraphAnalysis {
     affected_critical_processes: string[]
   }[]
   assumption: string
+}
+
+
+export type VerificationStatus = 'pass' | 'fail' | 'unknown'
+
+export interface RelationshipRule {
+  id: string
+  mode: 'reference_integrity' | 'expected_coverage'
+  local_columns: string[]
+  reference_dataset_id: string
+  reference_columns: string[]
+}
+
+export interface PolicyConfig {
+  key_columns: string[]
+  required_columns: string[]
+  required_values: string[]
+  minimum_rows: number
+  relationships: RelationshipRule[]
+  max_snapshot_age_minutes: number | null
+}
+
+export interface PolicyDetail extends RecoveryPolicy {
+  config: PolicyConfig
+}
+
+export interface RecoveryRunSummary {
+  id: string
+  policy_id: string
+  dataset_id: string
+  engine_version: string
+  overall_status: VerificationStatus
+  evaluated_at: string
+}
+
+export interface RecoveryCheck {
+  check_id: string
+  status: VerificationStatus
+  detail: string
+  checked_count: number | null
+  issue_count: number | null
+  sample_row_numbers: number[]
+  sample_dataset_id: string | null
+}
+
+export interface RecoveryEvidence {
+  dataset_id: string
+  role: 'candidate' | 'reference'
+  checksum: string
+  source_system: string
+  row_count: number
+  snapshot_at: string | null
+  imported_at: string
+}
+
+export interface RecoveryRunDetail extends RecoveryRunSummary {
+  policy_snapshot: PolicyConfig
+  evidence: RecoveryEvidence[]
+  result: {
+    dataset_id: string
+    evaluated_at: string
+    overall_status: VerificationStatus
+    passed_checks: number
+    failed_checks: number
+    unknown_checks: number
+    checks: RecoveryCheck[]
+    limitation: string
+  }
 }

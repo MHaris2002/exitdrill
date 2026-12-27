@@ -1,69 +1,76 @@
 import { useCallback } from 'react'
-import { ShieldCheck } from 'lucide-react'
-
+import { Link } from 'react-router'
+import { ShieldCheck, Plus, ArrowRight, Play } from 'lucide-react'
 import { api } from '../api'
 import { useLoad } from '../hooks/useLoad'
+import { ErrorMessage, Empty } from '../components/ui'
 import { formatDate } from '../utils'
-import { Empty, ErrorMessage } from '../components/ui'
-
 
 export default function Policies({
   workspaceId,
 }: {
   workspaceId: string
 }) {
-
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      api.policies(workspaceId, signal),
+  const loader = useCallback(
+    (signal: AbortSignal) => api.policies(workspaceId, signal),
     [workspaceId],
   )
 
-  const { data, error, loading } = useLoad(load)
-
-  if (error) return <ErrorMessage error={error} />
+  const { data, loading, error } = useLoad(loader)
 
   return (
     <>
-
-      <div className="page-heading">
-        <h1>Recovery policies</h1>
-        <p>Business-defined recovery requirements.</p>
-      </div>
-
-      {loading ? (
-        <Empty>Loading policies...</Empty>
-      ) : !data?.length ? (
-        <Empty>No recovery policies configured.</Empty>
-      ) : (
-
-        <div className="resource-grid">
-
-          {data.map(policy => (
-
-            <article
-              className="dataset-card"
-              key={policy.id}
-            >
-
-              <div className="metric-icon">
-                <ShieldCheck size={22} />
-              </div>
-
-              <h3>{policy.name}</h3>
-
-              <small>
-                Created {formatDate(policy.created_at)}
-              </small>
-
-            </article>
-
-          ))}
-
+      <header className="page-header">
+        <div>
+          <h1>Recovery policies</h1>
+          <p>Define and verify the data requirements for business recovery.</p>
         </div>
 
+        <Link to="/policies/new" className="button primary">
+          <Plus size={18} /> Create policy
+        </Link>
+      </header>
+
+      {loading && <p>Loading recovery policies...</p>}
+      {error && <ErrorMessage error={error} />}
+
+      {data?.length === 0 && (
+        <Empty>
+          Create your first recovery policy to validate backup datasets.
+        </Empty>
       )}
 
+      <div className="resource-grid">
+        {data?.map((policy) => (
+          <article key={policy.id} className="panel map-card">
+            <div className="map-card-icon">
+              <ShieldCheck size={24} />
+            </div>
+
+            <h2>{policy.name}</h2>
+
+            <p className="graph-help">
+              Created {formatDate(policy.created_at)}
+            </p>
+
+            <div className="map-card-actions">
+              <Link
+                className="button secondary"
+                to={`/policies/${policy.id}`}
+              >
+                View policy <ArrowRight size={16} />
+              </Link>
+
+              <Link
+                className="button primary"
+                to={`/policies/${policy.id}/runs/new`}
+              >
+                <Play size={16} /> Verify data
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
     </>
   )
 }

@@ -1,3 +1,7 @@
+import PolicyBuilder from './pages/PolicyBuilder'
+import PolicyDetail from './pages/PolicyDetail'
+import VerificationRunner from './pages/VerificationRunner'
+import VerificationResult from './pages/VerificationResult'
 import GraphEditorPage from './pages/GraphEditor'
 import GraphDetail from './pages/GraphDetail'
 import { useEffect, useState } from 'react'
@@ -399,6 +403,27 @@ export default function App() {
                   <Drills workspaceId={active.id} />
                 }
               />
+
+              
+<Route
+  path="/policies/new"
+  element={<PolicyBuilder workspaceId={active.id} />}
+/>
+
+<Route
+  path="/policies/:policyId"
+  element={<PolicyDetail workspaceId={active.id} />}
+/>
+
+<Route
+  path="/policies/:policyId/runs/new"
+  element={<VerificationRunner workspaceId={active.id} />}
+/>
+
+<Route
+  path="/policies/:policyId/runs/:runId"
+  element={<VerificationResult workspaceId={active.id} />}
+/>
 
               <Route
                 path="/policies"
