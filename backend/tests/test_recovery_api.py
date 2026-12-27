@@ -824,3 +824,308 @@ def test_evidence_simulation_scope(client):
     )
 
     assert response.status_code == 404
+
+
+def package_setup(
+    client,
+    content=b"id,name\nC001,Demo Customer\n",
+):
+
+    workspace_id, graph_id, dataset, payload = (
+        evidence_setup(client, content)
+    )
+
+    response = client.post(
+        evidence_url(workspace_id, graph_id),
+        json=payload,
+    )
+
+    assert response.status_code == 201
+
+    simulation_id = response.json()[
+        "simulation"
+    ]["id"]
+
+    url = (
+        f"{evidence_url(workspace_id, graph_id)}"
+        f"/{simulation_id}/package"
+    )
+
+    body = {
+        "dataset_ids": [dataset["id"]],
+        "confirm_sensitive_export": True,
+    }
+
+    return (
+        workspace_id,
+        graph_id,
+        simulation_id,
+        dataset,
+        url,
+        body,
+    )
+
+
+def test_portable_package_contents_and_hashes(client):
+
+    from io import BytesIO
+    from zipfile import ZipFile
+    from hashlib import sha256
+    import json
+
+    _, _, _, dataset, url, body = package_setup(
+        client
+    )
+
+    response = client.post(
+        url,
+        json=body,
+    )
+
+    assert response.status_code == 200
+
+    assert response.headers["content-type"] == (
+        "application/zip"
+    )
+
+    with ZipFile(BytesIO(response.content)) as archive:
+
+        names = archive.namelist()
+
+        assert "index.html" in names
+        assert "manifest.json" in names
+        assert "graph.json" in names
+        assert "simulation.json" in names
+        assert "impact-report.html" in names
+
+        manifest = json.loads(
+            archive.read("manifest.json")
+        )
+
+        for item in manifest["files"]:
+
+            content = archive.read(item["path"])
+
+            assert sha256(content).hexdigest() == (
+                item["sha256"]
+            )
+
+            assert len(content) == item["size_bytes"]
+
+        data = json.loads(
+            archive.read(
+                f"datasets/{dataset['id']}.json"
+            )
+        )
+
+        assert data["records"][0]["data"]["id"] == (
+            "C001"
+        )
+
+        assert any(
+            name.startswith("verification/")
+            for name in names
+        )
+
+
+def test_failed_verification_preserved_in_package(client):
+
+    from io import BytesIO
+    from zipfile import ZipFile
+    import json
+
+    _, _, _, _, url, body = package_setup(
+        client,
+        b"id,name\nC001,\n",
+    )
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 200
+
+    with ZipFile(BytesIO(response.content)) as archive:
+
+        manifest = json.loads(
+            archive.read("manifest.json")
+        )
+
+        decisions = manifest["datasets"][0][
+            "decisions"
+        ]
+
+        assert decisions[0]["verification_status"] == "fail"
+
+        assert decisions[0]["effective_state"] == (
+            "unavailable"
+        )
+
+
+def test_package_requires_export_confirmation(client):
+
+    _, _, _, _, url, body = package_setup(
+        client
+    )
+
+    body["confirm_sensitive_export"] = False
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 422
+
+
+def test_duplicate_package_dataset_ids_rejected(client):
+
+    _, _, _, dataset, url, body = package_setup(
+        client
+    )
+
+    body["dataset_ids"] = [
+        dataset["id"],
+        dataset["id"],
+    ]
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 422
+
+
+def test_unlinked_dataset_export_rejected(client):
+
+    workspace_id, _, _, _, url, body = package_setup(
+        client
+    )
+
+    unrelated = upload(
+        client,
+        workspace_id,
+    )
+
+    body["dataset_ids"] = [
+        unrelated["id"]
+    ]
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 422
+
+
+def test_package_workspace_scope(client):
+
+    _, graph_id, simulation_id, _, _, body = (
+        package_setup(client)
+    )
+
+    other_workspace = workspace(
+        client,
+        "Other Business",
+    )
+
+    url = (
+        f"{evidence_url(other_workspace, graph_id)}"
+        f"/{simulation_id}/package"
+    )
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 404
+
+
+def test_package_preview_escapes_html(client):
+
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    _, _, _, dataset, url, body = package_setup(
+        client,
+        b"id,name\nC001,<script>alert(1)</script>\n",
+    )
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 200
+
+    with ZipFile(BytesIO(response.content)) as archive:
+
+        preview = archive.read(
+            f"datasets/{dataset['id']}.html"
+        ).decode("utf-8")
+
+        assert "<script>alert(1)</script>" not in preview
+
+        assert "&lt;script&gt;" in preview
+
+
+def test_package_source_resource_limit(
+    client,
+    monkeypatch,
+):
+
+    import backend.app.package_api as package_api
+
+    _, _, _, _, url, body = package_setup(
+        client
+    )
+
+    monkeypatch.setattr(
+        package_api,
+        "MAX_SOURCE_BYTES",
+        0,
+    )
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 413
+
+
+def test_package_output_resource_limit(
+    client,
+    monkeypatch,
+):
+
+    import backend.app.engine.recovery_package as engine
+
+    _, _, _, _, url, body = package_setup(
+        client
+    )
+
+    monkeypatch.setattr(
+        engine,
+        "MAX_PACKAGE_BYTES",
+        1,
+    )
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 413
+
+
+def test_package_only_exports_selected_records(client):
+
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    workspace_id, _, _, selected, url, body = (
+        package_setup(client)
+    )
+
+    unrelated = upload(
+        client,
+        workspace_id,
+        b"id,name\nC999,Unrelated Customer\n",
+    )
+
+    response = client.post(url, json=body)
+
+    assert response.status_code == 200
+
+    with ZipFile(BytesIO(response.content)) as archive:
+
+        assert (
+            f"datasets/{selected['id']}.json"
+            in archive.namelist()
+        )
+
+        assert (
+            f"datasets/{unrelated['id']}.json"
+            not in archive.namelist()
+        )

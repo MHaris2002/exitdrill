@@ -1,3 +1,4 @@
+from backend.app.package_api import router as package_router
 from backend.app import evidence_models
 from backend.app.evidence_api import router as evidence_router
 from backend.app import recovery_models
@@ -51,6 +52,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     application.include_router(report_router)
     application.include_router(recovery_router)
     application.include_router(evidence_router)
+    application.include_router(package_router)
 
     return application
 
