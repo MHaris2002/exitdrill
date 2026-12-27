@@ -1,3 +1,5 @@
+import GraphEditorPage from './pages/GraphEditor'
+import GraphDetail from './pages/GraphDetail'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -369,6 +371,20 @@ export default function App() {
                   <DatasetDetail workspaceId={active.id} />
                 }
               />
+
+              
+<Route
+  path="/dependencies/new"
+  element={<GraphEditorPage key="new-map" workspaceId={active.id} />}
+/>
+<Route
+  path="/dependencies/:graphId"
+  element={<GraphDetail workspaceId={active.id} />}
+/>
+<Route
+  path="/dependencies/:graphId/revise"
+  element={<GraphEditorPage workspaceId={active.id} />}
+/>
 
               <Route
                 path="/dependencies"

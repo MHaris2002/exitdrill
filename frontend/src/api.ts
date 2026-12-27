@@ -263,6 +263,30 @@ export const api = {
     )
   },
 
+
+  graph(workspaceId: string, graphId: string, signal?: AbortSignal) {
+    return request<GraphDetail>(
+      graphPath(workspaceId, graphId), { signal }
+    )
+  },
+
+  createGraph(workspaceId: string, graph: GraphCreate) {
+    return request<GraphDetail>(
+      `${workspacePath(workspaceId)}/dependency-graphs`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(graph),
+      }
+    )
+  },
+
+  graphAnalysis(workspaceId: string, graphId: string, signal?: AbortSignal) {
+    return request<GraphAnalysis>(
+      `${graphPath(workspaceId, graphId)}/analysis`, { signal }
+    )
+  },
+
   reportUrl(
     workspaceId: string,
     graphId: string,
@@ -293,4 +317,47 @@ export interface DatasetRecordsPage {
   offset: number
   limit: number
   records: DatasetRecord[]
+}
+
+
+export type NodeKind = 'system' | 'dataset' | 'process' | 'resource'
+
+export interface GraphNodeSpec {
+  id: string
+  label: string
+  kind: NodeKind
+  critical: boolean
+  dataset_id: string | null
+}
+
+export interface RequirementSpec {
+  dependent_id: string
+  group_id: string
+  prerequisite_ids: string[]
+}
+
+export interface GraphCreate {
+  name: string
+  nodes: GraphNodeSpec[]
+  requirements: RequirementSpec[]
+}
+
+export interface GraphDetail extends DependencyGraph {
+  workspace_id: string
+  nodes: GraphNodeSpec[]
+  requirements: RequirementSpec[]
+}
+
+export interface GraphAnalysis {
+  graph_id: string
+  node_count: number
+  requirement_group_count: number
+  root_ids: string[]
+  topological_order: string[]
+  single_points_of_failure: {
+    failed_node_id: string
+    affected_nodes: string[]
+    affected_critical_processes: string[]
+  }[]
+  assumption: string
 }

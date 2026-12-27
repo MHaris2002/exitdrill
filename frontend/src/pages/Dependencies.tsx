@@ -1,78 +1,73 @@
 import { useCallback } from 'react'
 import { Link } from 'react-router'
-import { Network, ArrowRight } from 'lucide-react'
-
+import { Network, Plus, ArrowRight, Activity } from 'lucide-react'
 import { api } from '../api'
 import { useLoad } from '../hooks/useLoad'
+import { ErrorMessage, Empty } from '../components/ui'
 import { formatDate } from '../utils'
-import { Empty, ErrorMessage } from '../components/ui'
-
 
 export default function Dependencies({
   workspaceId,
 }: {
   workspaceId: string
 }) {
-
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      api.graphs(workspaceId, signal),
+  const loader = useCallback(
+    (signal: AbortSignal) => api.graphs(workspaceId, signal),
     [workspaceId],
   )
-
-  const { data, error, loading } = useLoad(load)
-
-  if (error) return <ErrorMessage error={error} />
+  const { data, loading, error } = useLoad(loader)
 
   return (
     <>
+      <header className="page-header">
+        <div>
+          <h1>Dependency maps</h1>
+          <p>Understand how your systems, data and business processes connect.</p>
+        </div>
 
-      <div className="page-heading">
-        <h1>Dependency maps</h1>
-        <p>Explore saved operational dependency models.</p>
-      </div>
+        <Link className="button primary" to="/dependencies/new">
+          <Plus size={18} /> Create map
+        </Link>
+      </header>
 
-      {loading ? (
-        <Empty>Loading dependency maps...</Empty>
-      ) : !data?.length ? (
-        <Empty>No dependency maps available.</Empty>
-      ) : (
+      {loading && <p>Loading dependency maps...</p>}
+      {error && <ErrorMessage error={error} />}
 
-        <div className="resource-grid">
+      {data && data.length === 0 && (
+        <Empty>
+          No dependency maps yet. Create your first map to model
+          your business operations.
+        </Empty>
+      )}
 
-          {data.map(graph => (
+      <div className="resource-grid">
+        {data?.map((graph) => (
+          <article key={graph.id} className="panel map-card">
+            <div className="map-card-icon">
+              <Network size={25} />
+            </div>
 
-            <article
-              className="dataset-card"
-              key={graph.id}
-            >
+            <h2>{graph.name}</h2>
+            <p className="graph-help">Created {formatDate(graph.created_at)}</p>
 
-              <div className="metric-icon">
-                <Network size={22} />
-              </div>
-
-              <h3>{graph.name}</h3>
-
-              <small>
-                Created {formatDate(graph.created_at)}
-              </small>
+            <div className="map-card-actions">
+              <Link
+                className="button primary"
+                to={`/dependencies/${graph.id}`}
+              >
+                Explore map <ArrowRight size={16} />
+              </Link>
 
               <Link
                 className="button secondary"
                 to={`/drills?graph=${graph.id}`}
               >
-                View drill history
-                <ArrowRight size={16} />
+                <Activity size={16} /> Drills
               </Link>
-
-            </article>
-
-          ))}
-
-        </div>
-
-      )}
-
+            </div>
+          </article>
+        ))}
+      </div>
     </>
   )
 }
