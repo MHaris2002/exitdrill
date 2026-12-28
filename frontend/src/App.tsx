@@ -1,3 +1,5 @@
+import ResilienceInsights from './pages/ResilienceInsights'
+import DrillComparison from './pages/DrillComparison'
 import RecoveryPackages from './pages/RecoveryPackages'
 import RecoveryPackageExport from './pages/RecoveryPackageExport'
 import DrillWizard from './pages/DrillWizard'
@@ -423,6 +425,15 @@ export default function App() {
   element={<RecoveryPackageExport workspaceId={active.id} />}
 />
 
+              
+              <Route
+                path="/drills/insights"
+                element={<ResilienceInsights workspaceId={active.id} />}
+              />
+              <Route
+                path="/drills/insights/compare"
+                element={<DrillComparison workspaceId={active.id} />}
+              />
               <Route
                 path="/drills"
                 element={

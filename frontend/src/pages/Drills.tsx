@@ -104,6 +104,13 @@ export default function Drills({
       </header>
 
       <div className="package-catalogue-actions">
+          <Link
+            className="button primary"
+            to="/drills/insights"
+          >
+            Resilience insights
+          </Link>
+        
         <Link
           className="button secondary"
           to={selected

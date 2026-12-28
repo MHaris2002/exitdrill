@@ -75,6 +75,7 @@ export interface NodeImpact {
 }
 
 export interface Simulation extends SimulationSummary {
+  baseline_states?: Record<string, Availability>;
   result: {
     nodes: NodeImpact[]
     all_nodes: ImpactSummary
@@ -96,6 +97,7 @@ export interface EvidenceDecision {
 }
 
 export interface EvidenceSimulation {
+  requested_baseline_states?: Record<string, Availability>;
   simulation: Simulation
   decisions: EvidenceDecision[]
 }
