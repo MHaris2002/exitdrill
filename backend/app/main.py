@@ -1,3 +1,8 @@
+from backend.app import auth_models
+from backend.app.auth_api import router as auth_router
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from backend.app.package_api import router as package_router
 from backend.app import evidence_models
 from backend.app.evidence_api import router as evidence_router
@@ -10,7 +15,7 @@ from backend.app import graph_models
 from backend.app.graph_api import router as graph_router
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from sqlalchemy.orm import sessionmaker
 
 from backend.app import models, dataset_models
@@ -44,6 +49,26 @@ def create_app(database_url: str | None = None) -> FastAPI:
     application.state.session_factory = sessionmaker(
         bind=engine
     )
+
+
+    @application.exception_handler(RequestValidationError)
+    async def validation_errors(
+        request: Request,
+        exc: RequestValidationError,
+    ):
+        if request.url.path.startswith("/api/v1/auth/"):
+            return JSONResponse(
+                status_code=422,
+                content={"detail": "Invalid authentication input."},
+                headers={"Cache-Control": "no-store"},
+            )
+
+        return await request_validation_exception_handler(
+            request,
+            exc,
+        )
+
+    application.include_router(auth_router)
 
     application.include_router(router)
     application.include_router(dataset_router)
