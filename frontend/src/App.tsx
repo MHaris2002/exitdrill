@@ -1,0 +1,491 @@
+import ResilienceInsights from './pages/ResilienceInsights'
+import DrillComparison from './pages/DrillComparison'
+import RecoveryPackages from './pages/RecoveryPackages'
+import RecoveryPackageExport from './pages/RecoveryPackageExport'
+import DrillWizard from './pages/DrillWizard'
+import DrillResult from './pages/DrillResult'
+import PolicyBuilder from './pages/PolicyBuilder'
+import PolicyDetail from './pages/PolicyDetail'
+import VerificationRunner from './pages/VerificationRunner'
+import VerificationResult from './pages/VerificationResult'
+import GraphEditorPage from './pages/GraphEditor'
+import GraphDetail from './pages/GraphDetail'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+
+import {
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+  useLocation,
+} from 'react-router'
+
+import {
+  Activity,
+  Database,
+  LayoutDashboard,
+  Network,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react'
+
+import { api } from './api'
+import type { Workspace } from './api'
+
+import { Empty, ErrorMessage } from './components/ui'
+import { message } from './utils'
+
+import Overview from './pages/Overview'
+import Datasets from './pages/Datasets'
+import DatasetImport from './pages/DatasetImport'
+import DatasetDetail from './pages/DatasetDetail'
+import Dependencies from './pages/Dependencies'
+import Drills from './pages/Drills'
+import Policies from './pages/Policies'
+
+
+export default function App() {
+
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const [workspaces, setWorkspaces] =
+    useState<Workspace[] | null>(null)
+
+  const [workspaceId, setWorkspaceId] =
+    useState(
+      () => sessionStorage.getItem(
+        'exitdrill.workspace'
+      ) ?? ''
+    )
+
+  const [revision, setRevision] = useState(0)
+
+  const [error, setError] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [createError, setCreateError] = useState('')
+
+
+  useEffect(() => {
+
+    window.scrollTo(0, 0)
+
+  }, [location.pathname])
+
+
+  useEffect(() => {
+
+    if (workspaceId) {
+      sessionStorage.setItem(
+        'exitdrill.workspace',
+        workspaceId,
+      )
+    }
+
+  }, [workspaceId])
+
+
+  useEffect(() => {
+
+    const controller = new AbortController()
+
+    api.workspaces(controller.signal)
+
+      .then(items => {
+
+        if (!controller.signal.aborted) {
+
+          setWorkspaces(items)
+          setError('')
+
+          setWorkspaceId(current =>
+            items.some(item => item.id === current)
+              ? current
+              : items[0]?.id ?? ''
+          )
+
+        }
+
+      })
+
+      .catch(error => {
+
+        if (!controller.signal.aborted) {
+          setError(message(error))
+        }
+
+      })
+
+    return () => controller.abort()
+
+  }, [revision])
+
+
+  async function createWorkspace(
+    event: FormEvent<HTMLFormElement>
+  ) {
+
+    event.preventDefault()
+
+    if (!name.trim()) return
+
+    setSaving(true)
+    setCreateError('')
+
+    try {
+
+      const workspace =
+        await api.createWorkspace(name.trim())
+
+      setWorkspaces(current => [
+        ...(current ?? []),
+        workspace,
+      ])
+
+      setWorkspaceId(workspace.id)
+      setName('')
+      setCreating(false)
+
+      navigate('/')
+
+    } catch (error) {
+
+      setCreateError(message(error))
+
+    } finally {
+
+      setSaving(false)
+    }
+
+  }
+
+
+  const active = workspaces?.find(
+    workspace => workspace.id === workspaceId
+  )
+
+
+  return (
+    <div className="app">
+
+      <aside className="sidebar">
+
+        <div className="brand">
+
+          <div className="brand-icon">
+            <ShieldCheck size={26} />
+          </div>
+
+          <span>ExitDrill</span>
+
+        </div>
+
+        <nav>
+
+          <NavLink to="/" end>
+            <LayoutDashboard size={18} /> Overview
+          </NavLink>
+
+          <NavLink to="/datasets">
+            <Database size={18} /> Datasets
+          </NavLink>
+
+          <NavLink to="/dependencies">
+            <Network size={18} /> Dependency maps
+          </NavLink>
+
+          <NavLink to="/drills">
+            <Activity size={18} /> Disruption drills
+          </NavLink>
+
+          <NavLink to="/policies">
+            <ShieldCheck size={18} /> Recovery policies
+          </NavLink>
+
+        </nav>
+
+        <div className="sidebar-footer">
+          Operational resilience platform
+        </div>
+
+      </aside>
+
+      <main className="main">
+
+        <header className="topbar">
+
+          <div className="workspace-selector">
+
+            <label htmlFor="workspace">Workspace</label>
+
+            <select
+              id="workspace"
+              value={workspaceId}
+              onChange={event => {
+                setWorkspaceId(event.target.value)
+                navigate('/')
+              }}
+            >
+
+              {!workspaces?.length && (
+                <option value="">No workspace</option>
+              )}
+
+              {workspaces?.map(workspace => (
+                <option
+                  value={workspace.id}
+                  key={workspace.id}
+                >
+                  {workspace.name}
+                </option>
+              ))}
+
+            </select>
+
+          </div>
+
+          <div className="header-actions">
+
+            <span className="connection">
+
+              <span className={
+                `connection-dot ${
+                  error ? 'offline' :
+                  workspaces ? 'online' : ''
+                }`
+              } />
+
+              {error
+                ? 'API unavailable'
+                : workspaces
+                  ? 'API connected'
+                  : 'Connecting'}
+
+            </span>
+
+            <button
+              className="button secondary"
+              onClick={() =>
+                setRevision(current => current + 1)
+              }
+            >
+              <RefreshCw size={16} /> Refresh
+            </button>
+
+            <button
+              className="button primary"
+              onClick={() =>
+                setCreating(current => !current)
+              }
+            >
+              <Plus size={17} /> Workspace
+            </button>
+
+          </div>
+
+        </header>
+
+        <div className="content">
+
+          {creating && (
+
+            <form
+              className="panel"
+              onSubmit={createWorkspace}
+            >
+
+              <h2>Create workspace</h2>
+
+              <label className="field-label">
+
+                Business name
+
+                <input
+                  required
+                  maxLength={150}
+                  value={name}
+                  onChange={event =>
+                    setName(event.target.value)
+                  }
+                />
+
+              </label>
+
+              {createError && (
+                <ErrorMessage error={createError} />
+              )}
+
+              <div className="form-actions">
+
+                <button
+                  type="submit"
+                  className="button primary"
+                  disabled={saving || !name.trim()}
+                >
+                  {saving ? 'Creating...' : 'Create'}
+                </button>
+
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setCreating(false)}
+                >
+                  Cancel
+                </button>
+
+              </div>
+
+            </form>
+
+          )}
+
+          {error && <ErrorMessage error={error} />}
+
+          {!error && !workspaces && (
+            <Empty>Connecting to ExitDrill...</Empty>
+          )}
+
+          {!error && active && (
+
+            <Routes key={`${active.id}:${revision}`}>
+
+              <Route
+                path="/"
+                element={
+                  <Overview workspaceId={active.id} />
+                }
+              />
+
+              <Route
+                path="/datasets"
+                element={
+                  <Datasets workspaceId={active.id} />
+                }
+              />
+
+              <Route
+                path="/datasets/new"
+                element={
+                  <DatasetImport workspaceId={active.id} />
+                }
+              />
+
+              <Route
+                path="/datasets/:datasetId"
+                element={
+                  <DatasetDetail workspaceId={active.id} />
+                }
+              />
+
+              
+<Route
+  path="/dependencies/new"
+  element={<GraphEditorPage key="new-map" workspaceId={active.id} />}
+/>
+<Route
+  path="/dependencies/:graphId"
+  element={<GraphDetail workspaceId={active.id} />}
+/>
+<Route
+  path="/dependencies/:graphId/revise"
+  element={<GraphEditorPage workspaceId={active.id} />}
+/>
+
+              <Route
+                path="/dependencies"
+                element={
+                  <Dependencies workspaceId={active.id} />
+                }
+              />
+
+              
+<Route
+  path="/drills/new"
+  element={<DrillWizard workspaceId={active.id} />}
+/>
+
+<Route
+  path="/drills/:graphId/:simulationId"
+  element={<DrillResult workspaceId={active.id} />}
+/>
+
+              
+<Route
+  path="/drills/packages"
+  element={<RecoveryPackages workspaceId={active.id} />}
+/>
+
+<Route
+  path="/drills/:graphId/:simulationId/package"
+  element={<RecoveryPackageExport workspaceId={active.id} />}
+/>
+
+              
+              <Route
+                path="/drills/insights"
+                element={<ResilienceInsights workspaceId={active.id} />}
+              />
+              <Route
+                path="/drills/insights/compare"
+                element={<DrillComparison workspaceId={active.id} />}
+              />
+              <Route
+                path="/drills"
+                element={
+                  <Drills workspaceId={active.id} />
+                }
+              />
+
+              
+<Route
+  path="/policies/new"
+  element={<PolicyBuilder workspaceId={active.id} />}
+/>
+
+<Route
+  path="/policies/:policyId"
+  element={<PolicyDetail workspaceId={active.id} />}
+/>
+
+<Route
+  path="/policies/:policyId/runs/new"
+  element={<VerificationRunner workspaceId={active.id} />}
+/>
+
+<Route
+  path="/policies/:policyId/runs/:runId"
+  element={<VerificationResult workspaceId={active.id} />}
+/>
+
+              <Route
+                path="/policies"
+                element={
+                  <Policies workspaceId={active.id} />
+                }
+              />
+
+              <Route
+                path="*"
+                element={<Navigate to="/" replace />}
+              />
+
+            </Routes>
+
+          )}
+
+          {!error && workspaces?.length === 0 && (
+            <Empty>Create your first business workspace.</Empty>
+          )}
+
+        </div>
+
+      </main>
+
+    </div>
+  )
+}
