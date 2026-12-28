@@ -1,3 +1,4 @@
+import AccountControl from './auth/AccountControl'
 import ResilienceInsights from './pages/ResilienceInsights'
 import DrillComparison from './pages/DrillComparison'
 import RecoveryPackages from './pages/RecoveryPackages'
@@ -288,6 +289,8 @@ export default function App() {
 
           </div>
 
+        
+          <AccountControl />
         </header>
 
         <div className="content">
