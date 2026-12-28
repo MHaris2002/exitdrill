@@ -124,6 +124,15 @@ export default function DrillResult({
         </div>
 
         <div className="map-card-actions">
+          {evidence && (
+            <Link
+              className="button secondary"
+              to={`/drills/${graphId}/${simulationId}/package`}
+            >
+              <Download size={17} /> Recovery package
+            </Link>
+          )}
+
           <a
             className="button secondary"
             href={api.reportUrl(workspaceId, graphId, simulationId)}

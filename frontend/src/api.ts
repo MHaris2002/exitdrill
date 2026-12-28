@@ -371,6 +371,54 @@ export const api = {
     )
   },
 
+
+  async recoveryPackage(
+    workspaceId: string,
+    graphId: string,
+    simulationId: string,
+    datasetIds: string[],
+    confirmed: boolean
+  ): Promise<Blob> {
+    const response = await fetch(
+      `${graphPath(workspaceId, graphId)}/evidence-simulations/${simulationId}/package`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dataset_ids: datasetIds,
+          confirm_sensitive_export: confirmed,
+        }),
+      }
+    )
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+
+      throw new Error(
+        typeof body?.detail === 'string'
+          ? body.detail
+          : `Recovery package generation failed (${response.status})`
+      )
+    }
+
+    const contentType = response.headers
+      .get('content-type')
+      ?.split(';')[0]
+      .trim()
+
+    if (contentType !== 'application/zip') {
+      throw new Error('The server did not return a ZIP response.')
+    }
+
+    const archive = await response.blob()
+
+    if (!archive.size) {
+      throw new Error('The server returned an empty archive.')
+    }
+
+    return archive
+  },
+
   reportUrl(
     workspaceId: string,
     graphId: string,

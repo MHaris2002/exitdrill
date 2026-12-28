@@ -103,6 +103,18 @@ export default function Drills({
         )}
       </header>
 
+      <div className="package-catalogue-actions">
+        <Link
+          className="button secondary"
+          to={selected
+            ? `/drills/packages?graph=${selected.id}`
+            : '/drills/packages'}
+        >
+          Recovery packages
+        </Link>
+      </div>
+
+
       {loading && <p>Loading dependency maps...</p>}
       {error && <ErrorMessage error={error} />}
 

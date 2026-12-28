@@ -1583,3 +1583,172 @@ a.dataset-card:hover {
     padding: 4px;
   }
 }
+
+/* Offline recovery workspaces */
+
+.package-catalogue-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.package-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.package-intro .map-card-icon {
+  flex-shrink: 0;
+}
+
+.package-intro h2 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.package-intro p {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.package-dataset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.package-dataset-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #dce4eb;
+  border-radius: 12px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+  transition: background .15s, border-color .15s;
+}
+
+.package-dataset-card.selected {
+  background: #edf7f3;
+  border-color: #176b63;
+  box-shadow: 0 0 0 1px #176b63;
+}
+
+.package-dataset-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.package-dataset-header > svg {
+  color: #176b63;
+  flex-shrink: 0;
+}
+
+.package-dataset-header strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.package-dataset-header input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #176b63;
+}
+
+.package-dataset-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.package-evidence-state {
+  display: grid;
+  gap: 10px;
+  background: white;
+  border: 1px solid #dce4eb;
+  border-radius: 9px;
+  padding: 14px;
+}
+
+.package-evidence-state small {
+  color: #64748b;
+}
+
+.package-content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.package-content-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #dce4eb;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.package-content-item > svg {
+  color: #176b63;
+  flex-shrink: 0;
+}
+
+.package-content-item p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.package-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #dce4eb;
+  border-radius: 10px;
+  background: #f8fafc;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.package-confirmation input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 0;
+  flex-shrink: 0;
+  accent-color: #176b63;
+}
+
+.export-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid #b4dccc;
+  border-radius: 10px;
+  background: #e6f5ee;
+  color: #21664d;
+}
+
+@media (max-width: 750px) {
+  .package-content-grid,
+  .package-dataset-grid {
+    grid-template-columns: 1fr;
+  }
+}

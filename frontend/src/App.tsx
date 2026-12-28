@@ -1,3 +1,5 @@
+import RecoveryPackages from './pages/RecoveryPackages'
+import RecoveryPackageExport from './pages/RecoveryPackageExport'
 import DrillWizard from './pages/DrillWizard'
 import DrillResult from './pages/DrillResult'
 import PolicyBuilder from './pages/PolicyBuilder'
@@ -408,6 +410,17 @@ export default function App() {
 <Route
   path="/drills/:graphId/:simulationId"
   element={<DrillResult workspaceId={active.id} />}
+/>
+
+              
+<Route
+  path="/drills/packages"
+  element={<RecoveryPackages workspaceId={active.id} />}
+/>
+
+<Route
+  path="/drills/:graphId/:simulationId/package"
+  element={<RecoveryPackageExport workspaceId={active.id} />}
 />
 
               <Route
