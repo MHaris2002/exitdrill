@@ -1,3 +1,5 @@
+import DrillWizard from './pages/DrillWizard'
+import DrillResult from './pages/DrillResult'
 import PolicyBuilder from './pages/PolicyBuilder'
 import PolicyDetail from './pages/PolicyDetail'
 import VerificationRunner from './pages/VerificationRunner'
@@ -396,6 +398,17 @@ export default function App() {
                   <Dependencies workspaceId={active.id} />
                 }
               />
+
+              
+<Route
+  path="/drills/new"
+  element={<DrillWizard workspaceId={active.id} />}
+/>
+
+<Route
+  path="/drills/:graphId/:simulationId"
+  element={<DrillResult workspaceId={active.id} />}
+/>
 
               <Route
                 path="/drills"

@@ -1417,3 +1417,169 @@ a.dataset-card:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Disruption drill wizard */
+
+.wizard-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wizard-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  color: #8491a0;
+}
+
+.wizard-stage > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eef1f5;
+  font-weight: 600;
+}
+
+.wizard-stage.current {
+  color: #176b63;
+}
+
+.wizard-stage.current > span {
+  background: #176b63;
+  color: white;
+}
+
+.wizard-stage.complete {
+  color: #176b63;
+}
+
+.wizard-stage.complete > span {
+  background: #e0f2ea;
+  color: #176b63;
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.failure-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #dce4eb;
+  border-radius: 10px;
+  background: #f8fafc;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.failure-card.selected {
+  background: #fff1f1;
+  border-color: #d36a6a;
+  box-shadow: 0 0 0 1px #d36a6a;
+}
+
+.failure-card input[type="checkbox"] {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: #b53f3f;
+}
+
+.failure-card .node-type-tag {
+  margin-right: 24px;
+}
+
+.evidence-picker {
+  align-content: start;
+}
+
+.evidence-picker .section-heading > svg {
+  color: #176b63;
+}
+
+.availability-segments {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e3e7eb;
+  margin: 14px 0;
+}
+
+.segment-available {
+  background: #26946f;
+}
+
+.segment-unavailable {
+  background: #d14b4b;
+}
+
+.segment-unknown {
+  background: #d6a03d;
+}
+
+/* Simulation states in dependency graph */
+
+.flow-state {
+  display: inline-block;
+  padding: 4px 7px;
+  margin-top: 4px;
+  border-radius: 5px;
+  font-size: 10px;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.flow-state.available {
+  background: #dff2e7;
+  color: #21664d;
+}
+
+.flow-state.unavailable {
+  background: #fce3e3;
+  color: #a13333;
+}
+
+.flow-state.unknown {
+  background: #fff0d4;
+  color: #886219;
+}
+
+.graph-canvas .react-flow__node.flow-state-available {
+  border: 2px solid #26946f;
+}
+
+.graph-canvas .react-flow__node.flow-state-unavailable {
+  border: 2px solid #d14b4b;
+}
+
+.graph-canvas .react-flow__node.flow-state-unknown {
+  border: 2px solid #d6a03d;
+}
+
+@media (max-width: 850px) {
+  .wizard-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .wizard-stage {
+    font-size: 12px;
+    padding: 4px;
+  }
+}

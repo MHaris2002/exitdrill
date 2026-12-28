@@ -9,19 +9,20 @@ import {
   useNodesState,
 } from '@xyflow/react'
 import type { Node, Edge } from '@xyflow/react'
-import type { GraphNodeSpec, RequirementSpec } from '../api'
+import type { GraphNodeSpec, RequirementSpec, Availability } from '../api'
 import '@xyflow/react/style.css'
 
 interface Props {
   nodes: GraphNodeSpec[]
   requirements: RequirementSpec[]
+  scenarioStates?: Record<string, Availability>
 }
 
 function componentId(id: string) {
   return `component:${id}`
 }
 
-function createLayout({ nodes, requirements }: Props) {
+function createLayout({ nodes, requirements, scenarioStates }: Props) {
   const flowNodes: Node[] = nodes.map((node) => ({
     id: componentId(node.id),
     position: { x: 0, y: 0 },
@@ -30,13 +31,18 @@ function createLayout({ nodes, requirements }: Props) {
         <div className="flow-node-content">
           <span className="flow-node-kind">{node.kind}</span>
           <strong title={node.label}>{node.label}</strong>
+          {scenarioStates?.[node.id] && (
+            <span className={`flow-state ${scenarioStates[node.id]}`}>
+              {scenarioStates[node.id]}
+            </span>
+          )}
           {node.critical && (
             <span className="flow-critical">Critical process</span>
           )}
         </div>
       ),
     },
-    className: `flow-${node.kind}`,
+    className: `flow-${node.kind}` + (scenarioStates?.[node.id] ? ` flow-state-${scenarioStates[node.id]}` : ''),
     sourcePosition: Position.Bottom,
     targetPosition: Position.Top,
     style: { width: 190 },

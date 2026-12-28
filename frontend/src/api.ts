@@ -84,6 +84,10 @@ export interface Simulation extends SimulationSummary {
 }
 
 export interface EvidenceDecision {
+  policy_id?: string | null
+  recovery_run_id?: string | null
+  verification_evaluated_at?: string | null
+
   node_id: string
   dataset_id: string | null
   verification_status: string | null
@@ -336,6 +340,37 @@ export const api = {
     )
   },
 
+
+  createSimulation(
+    workspaceId: string,
+    graphId: string,
+    scenario: SimulationCreate
+  ) {
+    return request<Simulation>(
+      `${graphPath(workspaceId, graphId)}/simulations`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(scenario),
+      }
+    )
+  },
+
+  createEvidenceSimulation(
+    workspaceId: string,
+    graphId: string,
+    scenario: EvidenceSimulationCreate
+  ) {
+    return request<EvidenceSimulation>(
+      `${graphPath(workspaceId, graphId)}/evidence-simulations`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(scenario),
+      }
+    )
+  },
+
   reportUrl(
     workspaceId: string,
     graphId: string,
@@ -477,4 +512,22 @@ export interface RecoveryRunDetail extends RecoveryRunSummary {
     checks: RecoveryCheck[]
     limitation: string
   }
+}
+
+
+export interface SimulationCreate {
+  name: string
+  failed_node_ids: string[]
+  baseline_states: Record<string, Availability>
+}
+
+export interface EvidenceLink {
+  node_id: string
+  policy_id: string
+  run_id: string
+}
+
+export interface EvidenceSimulationCreate extends SimulationCreate {
+  evidence_links: EvidenceLink[]
+  max_evidence_age_minutes: number
 }

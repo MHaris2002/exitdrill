@@ -1,98 +1,145 @@
 import { useCallback } from 'react'
-
-import { useSearchParams } from 'react-router'
-
+import { Link, useSearchParams } from 'react-router'
+import { Activity, Plus, ArrowRight } from 'lucide-react'
 import { api } from '../api'
 import { useLoad } from '../hooks/useLoad'
+import { ErrorMessage, Empty } from '../components/ui'
+import { formatDate } from '../utils'
 
-import {
-  Empty,
-  ErrorMessage,
-} from '../components/ui'
+function DrillCatalogue({
+  workspaceId,
+  graphId,
+}: {
+  workspaceId: string
+  graphId: string
+}) {
+  const loader = useCallback(
+    (signal: AbortSignal) => api.simulations(
+      workspaceId, graphId, signal,
+    ),
+    [workspaceId, graphId],
+  )
 
-import DrillHistory from '../components/DrillHistory'
+  const { data, error, loading } = useLoad(loader)
 
+  if (loading) return <p>Loading disruption drills...</p>
+  if (error) return <ErrorMessage error={error} />
+
+  return (
+    <>
+      {data?.length === 0 && (
+        <Empty>No disruption drills recorded for this map.</Empty>
+      )}
+
+      <div className="resource-grid">
+        {data?.map((simulation) => (
+          <article className="panel map-card" key={simulation.id}>
+            <div className="map-card-icon">
+              <Activity size={24} />
+            </div>
+
+            <span className="node-type-tag dataset">
+              {simulation.engine_version.startsWith('evidence-linked')
+                ? 'Evidence-linked'
+                : 'Model-only'}
+            </span>
+
+            <h2>{simulation.name}</h2>
+
+            <span>{formatDate(simulation.created_at)}</span>
+
+            <p className="graph-help">
+              {simulation.failed_node_ids.length} simulated failure(s)
+            </p>
+
+            <Link
+              className="button primary"
+              to={`/drills/${graphId}/${simulation.id}`}
+            >
+              View impact analysis <ArrowRight size={16} />
+            </Link>
+          </article>
+        ))}
+      </div>
+    </>
+  )
+}
 
 export default function Drills({
   workspaceId,
 }: {
   workspaceId: string
 }) {
-
   const [params, setParams] = useSearchParams()
 
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      api.graphs(workspaceId, signal),
+  const loader = useCallback(
+    (signal: AbortSignal) => api.graphs(workspaceId, signal),
     [workspaceId],
   )
 
-  const { data, error, loading } = useLoad(load)
+  const { data, loading, error } = useLoad(loader)
 
-  if (error) return <ErrorMessage error={error} />
-
-  if (loading) {
-    return <Empty>Loading dependency maps...</Empty>
-  }
-
-  const graphs = data ?? []
-
-  const requested = params.get('graph')
-
-  const graph =
-    graphs.find(item => item.id === requested)
-    ?? graphs[0]
+  const selected = data?.find(
+    (graph) => graph.id === params.get('graph'),
+  ) ?? data?.[0]
 
   return (
     <>
+      <header className="page-header">
+        <div>
+          <h1>Disruption drills</h1>
+          <p>
+            Simulate operational failures and inspect their business impact.
+          </p>
+        </div>
 
-      <div className="page-heading">
-        <h1>Disruption drills</h1>
-        <p>Review historical business impact assessments.</p>
-      </div>
+        {selected && (
+          <Link
+            className="button primary"
+            to={`/drills/new?graph=${selected.id}`}
+          >
+            <Plus size={18} /> Create drill
+          </Link>
+        )}
+      </header>
 
-      {graph ? (
+      {loading && <p>Loading dependency maps...</p>}
+      {error && <ErrorMessage error={error} />}
 
-        <section className="panel">
-
-          <label className="field-label">
-
-            Dependency map
-
-            <select
-              value={graph.id}
-              onChange={event =>
-                setParams({
-                  graph: event.target.value,
-                })
-              }
-            >
-
-              {graphs.map(item => (
-                <option
-                  value={item.id}
-                  key={item.id}
-                >
-                  {item.name}
-                </option>
-              ))}
-
-            </select>
-
-          </label>
-
-          <DrillHistory
-            key={graph.id}
-            workspaceId={workspaceId}
-            graphId={graph.id}
-          />
-
-        </section>
-
-      ) : (
-        <Empty>No dependency maps available.</Empty>
+      {data?.length === 0 && (
+        <Empty>
+          A dependency map is required to create disruption drills.
+          <Link to="/dependencies/new"> Create map</Link>
+        </Empty>
       )}
 
+      {selected && (
+        <>
+          <section className="panel">
+            <label className="field-label">
+              Business dependency map
+              <select
+                value={selected.id}
+                onChange={(event) => setParams({
+                  graph: event.target.value,
+                })}
+              >
+                {data?.map((graph) => (
+                  <option key={graph.id} value={graph.id}>
+                    {graph.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </section>
+
+          <DrillCatalogue
+            key={selected.id}
+            workspaceId={workspaceId}
+            graphId={selected.id}
+          />
+        </>
+      )}
     </>
   )
 }
