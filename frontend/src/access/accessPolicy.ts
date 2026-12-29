@@ -34,6 +34,13 @@ export function permissionForPath(
     .replace(/\/+$/, '')
     .toLowerCase()
 
+  if (
+    path === '/activity' ||
+    /^\/api\/v1\/workspaces\/[^/]+\/audit-events$/.test(path)
+  ) {
+    return 'audit:read'
+  }
+
   if (path === '/team') {
     return 'members:manage'
   }

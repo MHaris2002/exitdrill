@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { LogOut, UserRound } from 'lucide-react'
 import { useAuth } from './AuthContext'
 
@@ -37,6 +38,13 @@ export default function AccountControl() {
         <div className="auth-account-details">
           <strong>{user.display_name}</strong>
           <span>{user.email}</span>
+
+          <Link
+            className="account-security-link"
+            to="/account/security"
+          >
+            Account security
+          </Link>
         </div>
 
         <button

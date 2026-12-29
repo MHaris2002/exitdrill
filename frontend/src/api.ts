@@ -15,6 +15,49 @@ export type Permission =
   | 'report:download'
   | 'package:export'
   | 'members:manage'
+  | 'audit:read'
+
+export type AuditOutcome =
+  | 'success'
+  | 'denied'
+  | 'failed'
+
+export interface WorkspaceAuditEvent {
+  id: string
+  workspace_id: string
+  actor_user_id: string
+  actor_name: string | null
+  actor_role: string
+  action: string
+  resource_type: string
+  target_id: string | null
+  outcome: AuditOutcome
+  status_code: number
+  occurred_at: string
+}
+
+export interface AccountSecurityEvent {
+  id: string
+  actor_user_id: string
+  action: string
+  outcome: AuditOutcome
+  status_code: number
+  occurred_at: string
+}
+
+export interface ActivityPage<T> {
+  total: number
+  limit: number
+  offset: number
+  items: T[]
+}
+
+export interface AuditQuery {
+  limit: number
+  offset: number
+  action?: string
+  outcome?: AuditOutcome | ''
+}
 
 export interface WorkspaceAccess {
   workspace_id: string
@@ -205,6 +248,47 @@ function graphPath(
 }
 
 export const api = {
+
+  workspaceAuditEvents(
+    workspaceId: string,
+    query: AuditQuery,
+    signal?: AbortSignal,
+  ) {
+    const params = new URLSearchParams({
+      limit: String(query.limit),
+      offset: String(query.offset),
+    })
+
+    if (query.action) {
+      params.set('action', query.action)
+    }
+
+    if (query.outcome) {
+      params.set('outcome', query.outcome)
+    }
+
+    return request<ActivityPage<WorkspaceAuditEvent>>(
+      `${workspacePath(workspaceId)}/audit-events?${params}`,
+      { signal, cache: 'no-store' },
+    )
+  },
+
+  accountSecurityEvents(
+    limit: number,
+    offset: number,
+    signal?: AbortSignal,
+  ) {
+    const params = new URLSearchParams({
+      limit: String(limit),
+      offset: String(offset),
+    })
+
+    return request<ActivityPage<AccountSecurityEvent>>(
+      `/api/v1/auth/security-events?${params}`,
+      { signal, cache: 'no-store' },
+    )
+  },
+
 
   workspaceAccess(workspaceId: string, signal?: AbortSignal) {
     return request<WorkspaceAccess>(

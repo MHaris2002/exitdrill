@@ -1,3 +1,4 @@
+from fastapi import Request
 from fastapi import (
     APIRouter,
     Depends,
@@ -53,6 +54,7 @@ def health_check(
     tags=["Workspaces"],
 )
 def create_workspace(
+    request: Request,
     payload: WorkspaceCreate,
     db: Session = Depends(get_session),
     user: UserAccount = Depends(
@@ -76,6 +78,9 @@ def create_workspace(
 
     db.commit()
     db.refresh(workspace)
+
+    request.state.audit_workspace_id = workspace.id
+    request.state.audit_actor_role = "owner"
 
     return workspace
 

@@ -1,3 +1,7 @@
+from backend.app.audit_api import router as audit_router
+from backend.app.audit_middleware import AuditMiddleware
+from backend.app.security_event_middleware import SecurityEventMiddleware
+from backend.app.security_event_api import router as security_event_router
 from backend.app.membership_api import router as membership_router
 from fastapi import Depends
 from backend.app.authorization import authorize_request
@@ -74,6 +78,12 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     application.include_router(auth_router)
 
+    application.add_middleware(
+        AuditMiddleware,
+        session_factory=application.state.session_factory,
+    )
+
+    application.include_router(audit_router)
     application.include_router(router)
     application.include_router(membership_router)
     application.include_router(dataset_router)
@@ -83,6 +93,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
     application.include_router(recovery_router)
     application.include_router(evidence_router)
     application.include_router(package_router)
+
+    application.add_middleware(
+        SecurityEventMiddleware,
+        session_factory=application.state.session_factory,
+    )
+
+    application.include_router(security_event_router)
 
     return application
 

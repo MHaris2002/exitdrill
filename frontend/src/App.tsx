@@ -1,3 +1,7 @@
+import WorkspaceActivity from './pages/WorkspaceActivity'
+import AccountSecurity from './pages/AccountSecurity'
+import { isAccountSecurityPath } from './domain/activity'
+import './activity.css'
 import TeamManagement from './pages/TeamManagement'
 import DatasetMetadata from './pages/DatasetMetadata'
 import { AccessContext } from './access/AccessContext'
@@ -32,6 +36,7 @@ import {
 
 import {
   Activity,
+  ClipboardList,
   Database,
   LayoutDashboard,
   Network,
@@ -60,6 +65,10 @@ export default function App() {
 
   const navigate = useNavigate()
   const location = useLocation()
+
+  const accountSecurity = isAccountSecurityPath(
+    location.pathname
+  )
 
   const [workspaces, setWorkspaces] =
     useState<Workspace[] | null>(null)
@@ -223,6 +232,13 @@ export default function App() {
             <ShieldCheck size={18} /> Recovery policies
           </NavLink>
 
+          {hasPermission(access, 'audit:read') && (
+            <NavLink to="/activity">
+              <ClipboardList size={18} />
+              Workspace activity
+            </NavLink>
+          )}
+
           {hasPermission(access, 'members:manage') && (
             <NavLink to="/team">
               <Users size={18} /> Team management
@@ -301,9 +317,14 @@ export default function App() {
 
             <button
               className="button primary"
-              onClick={() =>
-                setCreating(current => !current)
-              }
+              onClick={() => {
+                if (accountSecurity) {
+                  setCreating(true)
+                  navigate('/')
+                } else {
+                  setCreating(current => !current)
+                }
+              }}
             >
               <Plus size={17} /> Workspace
             </button>
@@ -321,6 +342,11 @@ export default function App() {
         </header>
 
         <div className="content">
+
+          {accountSecurity ? (
+            <AccountSecurity key={revision} />
+          ) : (
+            <>
 
           {creating && (
 
@@ -510,6 +536,15 @@ export default function App() {
               />
 
               <Route
+                path="/activity"
+                element={
+                  <RequirePermission permission="audit:read">
+                    <WorkspaceActivity workspaceId={active.id} />
+                  </RequirePermission>
+                }
+              />
+
+              <Route
                 path="/team"
                 element={
                   <RequirePermission permission="members:manage">
@@ -529,6 +564,9 @@ export default function App() {
 
           {!error && workspaces?.length === 0 && (
             <Empty>Create your first business workspace.</Empty>
+          )}
+
+            </>
           )}
 
         </div>

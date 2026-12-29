@@ -183,6 +183,8 @@ def login(
 
     response.headers["Cache-Control"] = "no-store"
 
+    request.state.security_actor_id = user.id
+
     return user
 
 
@@ -217,12 +219,28 @@ def logout(
         digest = hash_session_token(token)
 
         if digest:
-            db.execute(
+            actor_id = None
+
+            try:
+                user = get_current_user(request, db)
+                actor_id = user.id
+
+            except HTTPException as exc:
+                if exc.status_code != 401:
+                    raise
+
+            deleted = db.execute(
                 delete(LoginSession).where(
                     LoginSession.token_hash == digest
                 )
             )
+
+            revoked = deleted.rowcount == 1
+
             db.commit()
+
+            if actor_id and revoked:
+                request.state.security_actor_id = actor_id
 
     response = Response(status_code=204)
 
