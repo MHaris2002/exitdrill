@@ -1,5 +1,5 @@
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.authenticated_client import authenticated_client
 
 from backend.app.main import create_app
 
@@ -9,7 +9,7 @@ def client(tmp_path):
     database_url = f"sqlite:///{tmp_path / 'test.db'}"
     app = create_app(database_url)
 
-    with TestClient(app) as test_client:
+    with authenticated_client(app) as test_client:
         yield test_client
 
 
@@ -60,7 +60,7 @@ def test_invalid_workspace(client):
 def test_workspace_persistence(tmp_path):
     url = f"sqlite:///{tmp_path / 'persistent.db'}"
 
-    with TestClient(create_app(url)) as client:
+    with authenticated_client(create_app(url)) as client:
         response = client.post(
             "/api/v1/workspaces",
             json={"name": "Persistent Business"},
@@ -68,7 +68,7 @@ def test_workspace_persistence(tmp_path):
         assert response.status_code == 201
         workspace_id = response.json()["id"]
 
-    with TestClient(create_app(url)) as client:
+    with authenticated_client(create_app(url)) as client:
         response = client.get(
             f"/api/v1/workspaces/{workspace_id}"
         )

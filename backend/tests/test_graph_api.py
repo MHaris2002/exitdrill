@@ -1,6 +1,6 @@
 import pytest
 
-from fastapi.testclient import TestClient
+from backend.tests.authenticated_client import authenticated_client
 from backend.app.main import create_app
 
 
@@ -10,7 +10,7 @@ def client(tmp_path):
         f"sqlite:///{tmp_path / 'test.db'}"
     )
 
-    with TestClient(app) as test_client:
+    with authenticated_client(app) as test_client:
         yield test_client
 
 
@@ -265,7 +265,7 @@ def test_graph_persistence(tmp_path):
         f"sqlite:///{tmp_path / 'persistent.db'}"
     )
 
-    with TestClient(create_app(database_url)) as client:
+    with authenticated_client(create_app(database_url)) as client:
         workspace_id = create_workspace(client)
         url = graph_url(workspace_id)
 
@@ -278,7 +278,7 @@ def test_graph_persistence(tmp_path):
 
         graph_id = response.json()["id"]
 
-    with TestClient(create_app(database_url)) as client:
+    with authenticated_client(create_app(database_url)) as client:
         response = client.get(f"{url}/{graph_id}")
 
         assert response.status_code == 200

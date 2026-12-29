@@ -107,7 +107,21 @@ async function request<T>(
   options?: RequestInit,
 ): Promise<T> {
 
-  const response = await fetch(path, options)
+  const method = (
+    options?.method ?? 'GET'
+  ).toUpperCase()
+
+  const headers = new Headers(options?.headers)
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    headers.set('X-ExitDrill-Request', '1')
+  }
+
+  const response = await fetch(path, {
+    ...options,
+    headers,
+    credentials: 'same-origin',
+  })
 
   const body = await response.json().catch(
     () => null
@@ -385,7 +399,11 @@ export const api = {
       `${graphPath(workspaceId, graphId)}/evidence-simulations/${simulationId}/package`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-ExitDrill-Request': '1',
+        },
         body: JSON.stringify({
           dataset_ids: datasetIds,
           confirm_sensitive_export: confirmed,

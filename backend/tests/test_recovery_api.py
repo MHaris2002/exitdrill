@@ -1,12 +1,12 @@
 import pytest
 
-from fastapi.testclient import TestClient
+from backend.tests.authenticated_client import authenticated_client
 from backend.app.main import create_app
 
 
 @pytest.fixture
 def client(tmp_path):
-    with TestClient(
+    with authenticated_client(
         create_app(
             f"sqlite:///{tmp_path / 'recovery.db'}"
         )
@@ -382,7 +382,7 @@ def test_recovery_persistence(tmp_path):
         f"sqlite:///{tmp_path / 'persistent.db'}"
     )
 
-    with TestClient(
+    with authenticated_client(
         create_app(database_url)
     ) as client:
 
@@ -399,7 +399,7 @@ def test_recovery_persistence(tmp_path):
 
         original = response.json()
 
-    with TestClient(
+    with authenticated_client(
         create_app(database_url)
     ) as client:
 

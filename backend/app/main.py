@@ -1,3 +1,5 @@
+from fastapi import Depends
+from backend.app.authorization import authorize_request
 from backend.app import auth_models
 from backend.app.auth_api import router as auth_router
 from fastapi.exceptions import RequestValidationError
@@ -40,6 +42,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
             engine.dispose()
 
     application = FastAPI(
+        dependencies=[Depends(authorize_request)],
         title="ExitDrill API",
         description="Business operational resilience platform",
         version="0.1.0",

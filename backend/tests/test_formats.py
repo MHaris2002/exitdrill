@@ -2,7 +2,7 @@ import hashlib
 import io
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.authenticated_client import authenticated_client
 from openpyxl import Workbook
 
 from backend.app.engine import formats
@@ -175,7 +175,7 @@ def test_multiformat_api_upload(
 ):
     url = f"sqlite:///{tmp_path / 'formats.db'}"
 
-    with TestClient(create_app(url)) as client:
+    with authenticated_client(create_app(url)) as client:
         workspace = client.post(
             "/api/v1/workspaces",
             json={"name": "Multi-format Demo"},
