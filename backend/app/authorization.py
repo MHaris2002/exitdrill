@@ -86,6 +86,30 @@ def authorize_request(
             detail="Workspace not found.",
         )
 
+
+    from backend.app.permissions import (
+        ROLE_PERMISSIONS,
+        ROUTE_PERMISSIONS,
+        effective_role,
+    )
+
+    required_permission = ROUTE_PERMISSIONS.get((
+        request.method.upper(),
+        getattr(request.scope.get("route"), "path", ""),
+    ))
+
+    role = effective_role(db, membership)
+
+    if (
+        required_permission is None
+        or required_permission not in
+        ROLE_PERMISSIONS.get(role, frozenset())
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Insufficient workspace permissions.",
+        )
+
     return user
 
 

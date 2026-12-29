@@ -1,3 +1,4 @@
+from backend.app.membership_api import router as membership_router
 from fastapi import Depends
 from backend.app.authorization import authorize_request
 from backend.app import auth_models
@@ -74,6 +75,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     application.include_router(auth_router)
 
     application.include_router(router)
+    application.include_router(membership_router)
     application.include_router(dataset_router)
     application.include_router(graph_router)
     application.include_router(simulation_router)
