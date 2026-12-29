@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react'
 import { api } from '../api'
 import type { RelationshipRule, PolicyConfig } from '../api'

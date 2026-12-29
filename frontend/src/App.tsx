@@ -1,3 +1,10 @@
+import TeamManagement from './pages/TeamManagement'
+import DatasetMetadata from './pages/DatasetMetadata'
+import { AccessContext } from './access/AccessContext'
+import { useWorkspaceAccess } from './access/useWorkspaceAccess'
+import { RequirePermission } from './access/RequirePermission'
+import { hasPermission, roleLabels } from './access/accessPolicy'
+import './access/access.css'
 import AccountControl from './auth/AccountControl'
 import ResilienceInsights from './pages/ResilienceInsights'
 import DrillComparison from './pages/DrillComparison'
@@ -31,6 +38,7 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Users,
 } from 'lucide-react'
 
 import { api } from './api'
@@ -170,8 +178,15 @@ export default function App() {
     workspace => workspace.id === workspaceId
   )
 
+  const {
+    access,
+    error: accessError,
+  } = useWorkspaceAccess(active?.id, revision)
+
+
 
   return (
+    <AccessContext.Provider value={access}>
     <div className="app">
 
       <aside className="sidebar">
@@ -207,6 +222,12 @@ export default function App() {
           <NavLink to="/policies">
             <ShieldCheck size={18} /> Recovery policies
           </NavLink>
+
+          {hasPermission(access, 'members:manage') && (
+            <NavLink to="/team">
+              <Users size={18} /> Team management
+            </NavLink>
+          )}
 
         </nav>
 
@@ -290,6 +311,12 @@ export default function App() {
           </div>
 
         
+          {access && (
+            <span className="access-role-chip">
+              {roleLabels[access.role]}
+            </span>
+          )}
+
           <AccountControl />
         </header>
 
@@ -353,9 +380,17 @@ export default function App() {
             <Empty>Connecting to ExitDrill...</Empty>
           )}
 
-          {!error && active && (
+          {!error && active && accessError && (
+            <ErrorMessage error={accessError} />
+          )}
 
-            <Routes key={`${active.id}:${revision}`}>
+          {!error && active && !access && !accessError && (
+            <Empty>Checking workspace permissions...</Empty>
+          )}
+
+          {!error && active && access && (
+
+            <Routes key={`${active.id}:${revision}:${access.permissions.join(',')}`}>
 
               <Route
                 path="/"
@@ -374,21 +409,23 @@ export default function App() {
               <Route
                 path="/datasets/new"
                 element={
-                  <DatasetImport workspaceId={active.id} />
+                  <RequirePermission permission="configuration:write"><DatasetImport workspaceId={active.id} /></RequirePermission>
                 }
               />
 
               <Route
                 path="/datasets/:datasetId"
                 element={
-                  <DatasetDetail workspaceId={active.id} />
+                  hasPermission(access, 'records:read')
+                    ? <DatasetDetail workspaceId={active.id} />
+                    : <DatasetMetadata workspaceId={active.id} />
                 }
               />
 
               
 <Route
   path="/dependencies/new"
-  element={<GraphEditorPage key="new-map" workspaceId={active.id} />}
+  element={<RequirePermission permission="configuration:write"><GraphEditorPage key="new-map" workspaceId={active.id} /></RequirePermission>}
 />
 <Route
   path="/dependencies/:graphId"
@@ -396,7 +433,7 @@ export default function App() {
 />
 <Route
   path="/dependencies/:graphId/revise"
-  element={<GraphEditorPage workspaceId={active.id} />}
+  element={<RequirePermission permission="configuration:write"><GraphEditorPage workspaceId={active.id} /></RequirePermission>}
 />
 
               <Route
@@ -409,7 +446,7 @@ export default function App() {
               
 <Route
   path="/drills/new"
-  element={<DrillWizard workspaceId={active.id} />}
+  element={<RequirePermission permission="drill:execute"><DrillWizard workspaceId={active.id} /></RequirePermission>}
 />
 
 <Route
@@ -420,12 +457,12 @@ export default function App() {
               
 <Route
   path="/drills/packages"
-  element={<RecoveryPackages workspaceId={active.id} />}
+  element={<RequirePermission permission="package:export"><RecoveryPackages workspaceId={active.id} /></RequirePermission>}
 />
 
 <Route
   path="/drills/:graphId/:simulationId/package"
-  element={<RecoveryPackageExport workspaceId={active.id} />}
+  element={<RequirePermission permission="package:export"><RecoveryPackageExport workspaceId={active.id} /></RequirePermission>}
 />
 
               
@@ -447,7 +484,7 @@ export default function App() {
               
 <Route
   path="/policies/new"
-  element={<PolicyBuilder workspaceId={active.id} />}
+  element={<RequirePermission permission="configuration:write"><PolicyBuilder workspaceId={active.id} /></RequirePermission>}
 />
 
 <Route
@@ -457,7 +494,7 @@ export default function App() {
 
 <Route
   path="/policies/:policyId/runs/new"
-  element={<VerificationRunner workspaceId={active.id} />}
+  element={<RequirePermission permission="drill:execute"><VerificationRunner workspaceId={active.id} /></RequirePermission>}
 />
 
 <Route
@@ -469,6 +506,15 @@ export default function App() {
                 path="/policies"
                 element={
                   <Policies workspaceId={active.id} />
+                }
+              />
+
+              <Route
+                path="/team"
+                element={
+                  <RequirePermission permission="members:manage">
+                    <TeamManagement workspaceId={active.id} />
+                  </RequirePermission>
                 }
               />
 
@@ -490,5 +536,6 @@ export default function App() {
       </main>
 
     </div>
+    </AccessContext.Provider>
   )
 }

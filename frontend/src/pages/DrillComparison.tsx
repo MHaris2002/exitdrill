@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import { AlertTriangle, BarChart3 } from 'lucide-react'
 import { api, type GraphDetail } from '../api'
 import { Empty, ErrorMessage, Status } from '../components/ui'

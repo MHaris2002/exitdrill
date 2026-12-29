@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { Link } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import { ShieldCheck } from 'lucide-react'
 import { api } from '../api'
 import type {
