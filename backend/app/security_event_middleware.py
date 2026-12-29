@@ -43,7 +43,7 @@ class SecurityEventMiddleware:
 
             outcome = "success"
 
-        elif status_code in {401, 403}:
+        elif status_code in {401, 403, 429}:
             outcome = "denied"
 
         elif status_code >= 400:
