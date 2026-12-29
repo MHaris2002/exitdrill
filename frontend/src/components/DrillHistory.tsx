@@ -1,3 +1,4 @@
+import { PermissionGate } from '../access/RequirePermission'
 import { useEffect, useState } from 'react'
 import { Download, CircleAlert } from 'lucide-react'
 import { api } from '../api'
@@ -101,7 +102,7 @@ function DrillDetails({
           <p>{formatDate(data.created_at)}</p>
         </div>
 
-        <a
+        <PermissionGate permission="report:download"><a
           className="button secondary"
           href={api.reportUrl(
             workspaceId,
@@ -112,7 +113,7 @@ function DrillDetails({
         >
           <Download size={16} />
           Download report
-        </a>
+        </a></PermissionGate>
 
       </div>
 

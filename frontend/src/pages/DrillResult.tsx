@@ -1,5 +1,7 @@
+import { PermissionGate } from '../access/RequirePermission'
 import { useCallback } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import {
   ArrowLeft,
   Download,
@@ -133,12 +135,12 @@ export default function DrillResult({
             </Link>
           )}
 
-          <a
+          <PermissionGate permission="report:download"><a
             className="button secondary"
             href={api.reportUrl(workspaceId, graphId, simulationId)}
           >
             <Download size={17} /> Impact report
-          </a>
+          </a></PermissionGate>
 
           <Link
             className="button primary"

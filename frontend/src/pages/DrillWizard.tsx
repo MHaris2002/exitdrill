@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import {
   ArrowLeft,
   ArrowRight,

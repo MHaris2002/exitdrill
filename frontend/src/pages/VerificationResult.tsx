@@ -1,5 +1,7 @@
+import { PermissionGate } from '../access/RequirePermission'
 import { useCallback, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import {
   ArrowLeft,
   CheckCircle,
@@ -180,7 +182,7 @@ export default function VerificationResult({
                 </span>
               </div>
 
-              {check.sample_row_numbers.length > 0 && (
+              <PermissionGate permission="records:read">{check.sample_row_numbers.length > 0 && (
                 <div>
                   <p className="graph-help">Example affected records</p>
 
@@ -205,7 +207,7 @@ export default function VerificationResult({
                     ))}
                   </div>
                 </div>
-              )}
+              )}</PermissionGate>
             </article>
           ))}
         </div>
@@ -224,12 +226,12 @@ export default function VerificationResult({
             </button>
           </div>
 
-          <SampleRecord
+          <PermissionGate permission="records:read"><SampleRecord
             key={`${sample.datasetId}:${sample.rowNumber}`}
             workspaceId={workspaceId}
             datasetId={sample.datasetId}
             rowNumber={sample.rowNumber}
-          />
+          /></PermissionGate>
 
           <Link
             className="back-link"

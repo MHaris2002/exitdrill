@@ -1,17 +1,35 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status,
+)
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from backend.app.authorization import (
+    require_business_user,
+)
+from backend.app.auth_models import UserAccount
 from backend.app.database import get_session
+from backend.app.membership_models import (
+    WorkspaceMembership,
+)
 from backend.app.models import Workspace
-from backend.app.schemas import WorkspaceCreate, WorkspaceResponse
+from backend.app.schemas import (
+    WorkspaceCreate,
+    WorkspaceResponse,
+)
+
 
 router = APIRouter(prefix="/api/v1")
 
 
 @router.get("/health", tags=["Health"])
-def health_check(db: Session = Depends(get_session)):
+def health_check(
+    db: Session = Depends(get_session),
+):
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError:
@@ -37,10 +55,25 @@ def health_check(db: Session = Depends(get_session)):
 def create_workspace(
     payload: WorkspaceCreate,
     db: Session = Depends(get_session),
+    user: UserAccount = Depends(
+        require_business_user
+    ),
 ):
-    workspace = Workspace(name=payload.name)
+    workspace = Workspace(
+        name=payload.name,
+    )
 
     db.add(workspace)
+    db.flush()
+
+    membership = WorkspaceMembership(
+        workspace_id=workspace.id,
+        user_id=user.id,
+        role="owner",
+    )
+
+    db.add(membership)
+
     db.commit()
     db.refresh(workspace)
 
@@ -52,10 +85,26 @@ def create_workspace(
     response_model=list[WorkspaceResponse],
     tags=["Workspaces"],
 )
-def list_workspaces(db: Session = Depends(get_session)):
-    statement = select(Workspace).order_by(
-        Workspace.created_at,
-        Workspace.id,
+def list_workspaces(
+    db: Session = Depends(get_session),
+    user: UserAccount = Depends(
+        require_business_user
+    ),
+):
+    statement = (
+        select(Workspace)
+        .join(
+            WorkspaceMembership,
+            WorkspaceMembership.workspace_id
+            == Workspace.id,
+        )
+        .where(
+            WorkspaceMembership.user_id == user.id
+        )
+        .order_by(
+            Workspace.created_at,
+            Workspace.id,
+        )
     )
 
     return list(db.scalars(statement).all())
@@ -69,8 +118,14 @@ def list_workspaces(db: Session = Depends(get_session)):
 def get_workspace(
     workspace_id: str,
     db: Session = Depends(get_session),
+    user: UserAccount = Depends(
+        require_business_user
+    ),
 ):
-    workspace = db.get(Workspace, workspace_id)
+    workspace = db.get(
+        Workspace,
+        workspace_id,
+    )
 
     if workspace is None:
         raise HTTPException(

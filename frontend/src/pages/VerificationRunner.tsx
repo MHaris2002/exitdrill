@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import { ArrowLeft, Play, Database } from 'lucide-react'
 import { api } from '../api'
 import { useLoad } from '../hooks/useLoad'

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import { Archive, ArrowLeft, ArrowRight, FileDown } from 'lucide-react'
 import { api } from '../api'
 import { useLoad } from '../hooks/useLoad'

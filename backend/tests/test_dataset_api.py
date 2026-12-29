@@ -1,7 +1,7 @@
 import hashlib
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.authenticated_client import authenticated_client
 
 from backend.app.engine.ingestion import MAX_FILE_BYTES
 from backend.app.main import create_app
@@ -11,7 +11,7 @@ from backend.app.main import create_app
 def client(tmp_path):
     url = f"sqlite:///{tmp_path / 'dataset_test.db'}"
 
-    with TestClient(create_app(url)) as test_client:
+    with authenticated_client(create_app(url)) as test_client:
         yield test_client
 
 

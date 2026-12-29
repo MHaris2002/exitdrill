@@ -1,3 +1,46 @@
+
+export type WorkspaceRole =
+  | 'owner'
+  | 'administrator'
+  | 'analyst'
+  | 'viewer'
+
+export type AssignableRole = Exclude<WorkspaceRole, 'owner'>
+
+export type Permission =
+  | 'workspace:read'
+  | 'records:read'
+  | 'configuration:write'
+  | 'drill:execute'
+  | 'report:download'
+  | 'package:export'
+  | 'members:manage'
+
+export interface WorkspaceAccess {
+  workspace_id: string
+  user_id: string
+  role: WorkspaceRole
+  permissions: Permission[]
+}
+
+export interface WorkspaceMember {
+  user_id: string
+  email: string
+  display_name: string
+  is_active: boolean
+  role: WorkspaceRole
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 export type Availability =
   | 'available'
   | 'unavailable'
@@ -107,18 +150,37 @@ async function request<T>(
   options?: RequestInit,
 ): Promise<T> {
 
-  const response = await fetch(path, options)
+  const method = (
+    options?.method ?? 'GET'
+  ).toUpperCase()
+
+  const headers = new Headers(options?.headers)
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    headers.set('X-ExitDrill-Request', '1')
+  }
+
+  const response = await fetch(path, {
+    ...options,
+    headers,
+    credentials: 'same-origin',
+  })
 
   const body = await response.json().catch(
     () => null
   )
 
   if (!response.ok) {
-    throw new Error(
+    throw new ApiError(
+      response.status,
       typeof body?.detail === 'string'
         ? body.detail
         : `API request failed (${response.status})`
     )
+  }
+
+  if (response.status === 204) {
+    return undefined as T
   }
 
   if (body === null) {
@@ -143,6 +205,59 @@ function graphPath(
 }
 
 export const api = {
+
+  workspaceAccess(workspaceId: string, signal?: AbortSignal) {
+    return request<WorkspaceAccess>(
+      `${workspacePath(workspaceId)}/access`,
+      { signal },
+    )
+  },
+
+  workspaceMembers(workspaceId: string, signal?: AbortSignal) {
+    return request<WorkspaceMember[]>(
+      `${workspacePath(workspaceId)}/memberships`,
+      { signal },
+    )
+  },
+
+  addMember(
+    workspaceId: string,
+    email: string,
+    role: AssignableRole,
+  ) {
+    return request<WorkspaceMember>(
+      `${workspacePath(workspaceId)}/memberships`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, role }),
+      },
+    )
+  },
+
+  updateMember(
+    workspaceId: string,
+    userId: string,
+    role: AssignableRole,
+  ) {
+    return request<WorkspaceMember>(
+      `${workspacePath(workspaceId)}/memberships/${userId}`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      },
+    )
+  },
+
+  removeMember(workspaceId: string, userId: string) {
+    return request<void>(
+      `${workspacePath(workspaceId)}/memberships/${userId}`,
+      { method: 'DELETE' },
+    )
+  },
+
+
 
   workspaces(signal?: AbortSignal) {
     return request<Workspace[]>(
@@ -385,7 +500,11 @@ export const api = {
       `${graphPath(workspaceId, graphId)}/evidence-simulations/${simulationId}/package`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-ExitDrill-Request': '1',
+        },
         body: JSON.stringify({
           dataset_ids: datasetIds,
           confirm_sensitive_export: confirmed,

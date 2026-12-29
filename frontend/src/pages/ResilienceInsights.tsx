@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
+import { AccessLink as Link } from '../access/AccessLink'
 import {
   Activity,
   AlertTriangle,
