@@ -59,6 +59,11 @@ def authorize_request(
 
     user = get_current_user(request, db)
 
+    request.state.audit_actor_id = user.id
+    request.state.audit_route = getattr(
+        request.scope.get("route"), "path", ""
+    )
+
     if method not in {"GET", "HEAD", "OPTIONS"}:
         require_trusted_origin(request)
 
@@ -93,12 +98,15 @@ def authorize_request(
         effective_role,
     )
 
+    request.state.audit_workspace_id = membership.workspace_id
+
     required_permission = ROUTE_PERMISSIONS.get((
         request.method.upper(),
         getattr(request.scope.get("route"), "path", ""),
     ))
 
     role = effective_role(db, membership)
+    request.state.audit_actor_role = role
 
     if (
         required_permission is None

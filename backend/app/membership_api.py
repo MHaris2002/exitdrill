@@ -1,3 +1,4 @@
+from fastapi import Request
 from typing import Literal
 
 from fastapi import (
@@ -144,6 +145,7 @@ def list_members(
     status_code=201,
 )
 def add_member(
+    request: Request,
     workspace_id: str,
     payload: MemberCreate,
     db: Session = Depends(get_session),
@@ -197,6 +199,8 @@ def add_member(
             status_code=409,
             detail="Membership could not be created.",
         )
+
+    request.state.audit_target_id = user.id
 
     return member_response(db, membership, user)
 

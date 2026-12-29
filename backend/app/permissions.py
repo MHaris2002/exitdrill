@@ -12,6 +12,7 @@ DRILL_EXECUTE = "drill:execute"
 REPORT_DOWNLOAD = "report:download"
 PACKAGE_EXPORT = "package:export"
 MEMBERS_MANAGE = "members:manage"
+AUDIT_READ = "audit:read"
 
 
 ALL_PERMISSIONS = frozenset({
@@ -22,6 +23,7 @@ ALL_PERMISSIONS = frozenset({
     REPORT_DOWNLOAD,
     PACKAGE_EXPORT,
     MEMBERS_MANAGE,
+    AUDIT_READ,
 })
 
 
@@ -140,6 +142,7 @@ ROUTE_PERMISSIONS = {
 
     ("POST", E + "/package"): PACKAGE_EXPORT,
 
+    ("GET", W + "/audit-events"): AUDIT_READ,
     ("GET", W + "/access"): WORKSPACE_READ,
 
     ("GET", W + "/memberships"): MEMBERS_MANAGE,
