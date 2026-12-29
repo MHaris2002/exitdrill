@@ -1,6 +1,11 @@
 from backend.app.audit_api import router as audit_router
 from backend.app.audit_middleware import AuditMiddleware
 from backend.app.security_event_middleware import SecurityEventMiddleware
+from backend.app.security_hardening import (
+    LoginRateLimiter,
+    SecurityHeadersMiddleware,
+    validate_runtime_configuration,
+)
 from backend.app.security_event_api import router as security_event_router
 from backend.app.membership_api import router as membership_router
 from fastapi import Depends
@@ -36,6 +41,8 @@ from backend.app.database import (
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
+    validate_runtime_configuration()
+
     engine = build_engine(database_url or get_database_url())
 
     @asynccontextmanager
@@ -100,6 +107,12 @@ def create_app(database_url: str | None = None) -> FastAPI:
     )
 
     application.include_router(security_event_router)
+
+    application.state.login_limiter = LoginRateLimiter()
+
+    application.add_middleware(
+        SecurityHeadersMiddleware,
+    )
 
     return application
 

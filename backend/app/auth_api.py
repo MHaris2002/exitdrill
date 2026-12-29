@@ -94,6 +94,23 @@ def login(
 
     email = str(payload.email).casefold()
 
+    retry_after = request.app.state.login_limiter.reserve(
+        email,
+        request.client.host
+        if request.client
+        else "unknown",
+    )
+
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many login attempts. Please try again later.",
+            headers={
+                "Retry-After": str(retry_after),
+                "Cache-Control": "no-store",
+            },
+        )
+
     user = db.scalar(
         select(UserAccount).where(
             UserAccount.email == email
