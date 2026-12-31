@@ -107,6 +107,14 @@ Rules:
 - Do not claim that live recovery has been verified.
 - Distinguish modelled availability from observed evidence.
 - Do not change simulation results.
+- Availability during one scenario does not prove resilience.
+- A deliberately simulated failure is not proof of a real defect.
+- Do not speculate about root causes without supporting facts.
+- Do not describe unknown availability as unavailable.
+- Refer to components using their supplied C identifiers.
+- Distinguish factual findings from proposed investigations.
+- Evidence references must support the associated statement.
+- Do not claim a recommendation has already been implemented.
 - Each summary, finding and recommendation must cite
   one or more supplied evidence fact IDs.
 - Use only evidence IDs that appear in the input.

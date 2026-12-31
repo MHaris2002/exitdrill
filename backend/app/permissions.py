@@ -13,6 +13,7 @@ REPORT_DOWNLOAD = "report:download"
 PACKAGE_EXPORT = "package:export"
 MEMBERS_MANAGE = "members:manage"
 AUDIT_READ = "audit:read"
+AI_ANALYZE = "ai:analyze"
 
 
 ALL_PERMISSIONS = frozenset({
@@ -24,6 +25,7 @@ ALL_PERMISSIONS = frozenset({
     PACKAGE_EXPORT,
     MEMBERS_MANAGE,
     AUDIT_READ,
+    AI_ANALYZE,
 })
 
 
@@ -114,6 +116,8 @@ ROUTE_PERMISSIONS = {
     ("GET", G + "/simulations"): WORKSPACE_READ,
 
     ("GET", S): WORKSPACE_READ,
+
+    ("POST", S + "/ai-analysis"): AI_ANALYZE,
 
     ("GET", S + "/report"): WORKSPACE_READ,
 
