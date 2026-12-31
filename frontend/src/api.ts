@@ -8,6 +8,7 @@ export type WorkspaceRole =
 export type AssignableRole = Exclude<WorkspaceRole, 'owner'>
 
 export type Permission =
+  | 'ai:analyze'
   | 'workspace:read'
   | 'records:read'
   | 'configuration:write'
@@ -248,6 +249,28 @@ function graphPath(
 }
 
 export const api = {
+
+  generateAIAnalysis(
+    workspaceId: string,
+    graphId: string,
+    simulationId: string,
+    signal?: AbortSignal,
+  ) {
+    return request<AIAnalysisResponse>(
+      `${graphPath(workspaceId, graphId)}/simulations/${simulationId}/ai-analysis`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          confirm: true,
+        }),
+        signal,
+      },
+    )
+  },
+
 
   workspaceAuditEvents(
     workspaceId: string,
@@ -783,4 +806,37 @@ export interface EvidenceLink {
 export interface EvidenceSimulationCreate extends SimulationCreate {
   evidence_links: EvidenceLink[]
   max_evidence_age_minutes: number
+}
+
+
+export interface AIEvidenceFact {
+  fact_id: string
+  statement: string
+}
+
+export interface AIStatement {
+  text: string
+  evidence_ids: string[]
+}
+
+export interface AIRecommendation {
+  priority: 'high' | 'medium' | 'low'
+  action: string
+  evidence_ids: string[]
+}
+
+export interface AIAnalysisResponse {
+  simulation_id: string
+  graph_id: string
+  model: string
+  generated_at: string
+  evidence_mode: 'model-only' | 'evidence-linked'
+  facts: AIEvidenceFact[]
+  component_aliases: Record<string, string>
+  analysis: {
+    summary: AIStatement
+    findings: AIStatement[]
+    recommendations: AIRecommendation[]
+  }
+  limitation: string
 }

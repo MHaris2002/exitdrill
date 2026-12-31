@@ -16,6 +16,7 @@ import RecoveryPackages from './pages/RecoveryPackages'
 import RecoveryPackageExport from './pages/RecoveryPackageExport'
 import DrillWizard from './pages/DrillWizard'
 import DrillResult from './pages/DrillResult'
+import AIAnalysisPage from './pages/AIAnalysisPage'
 import PolicyBuilder from './pages/PolicyBuilder'
 import PolicyDetail from './pages/PolicyDetail'
 import VerificationRunner from './pages/VerificationRunner'
@@ -478,6 +479,15 @@ export default function App() {
 <Route
   path="/drills/:graphId/:simulationId"
   element={<DrillResult workspaceId={active.id} />}
+/>
+
+<Route
+  path="/drills/:graphId/:simulationId/ai-analysis"
+  element={
+    <RequirePermission permission="ai:analyze">
+      <AIAnalysisPage workspaceId={active.id} />
+    </RequirePermission>
+  }
 />
 
               
