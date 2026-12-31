@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Download,
   Play,
+  BrainCircuit,
   AlertTriangle,
 } from 'lucide-react'
 import { api } from '../api'
@@ -126,6 +127,16 @@ export default function DrillResult({
         </div>
 
         <div className="map-card-actions">
+
+          <PermissionGate permission="ai:analyze">
+            <Link
+              className="button secondary"
+              to={`/drills/${graphId}/${simulationId}/ai-analysis`}
+            >
+              <BrainCircuit size={17} /> AI analysis
+            </Link>
+          </PermissionGate>
+
           {evidence && (
             <Link
               className="button secondary"

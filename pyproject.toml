@@ -9,6 +9,7 @@ description = "Business operational resilience platform"
 requires-python = ">=3.13,<3.14"
 
 dependencies = [
+    "httpx>=0.28,<1",
     "fastapi[standard]>=0.115,<1",
     "sqlalchemy>=2.0,<3",
     "pydantic>=2.0,<3",

@@ -44,6 +44,11 @@ AUDITED_ACTIONS = {
         "graph_id",
     ),
 
+    ('POST', '/api/v1/workspaces/{workspace_id}/dependency-graphs/{graph_id}/simulations/{simulation_id}/ai-analysis'): (
+        "ai_analysis.generated",
+        "simulation",
+        "simulation_id",
+    ),
     ("POST", E + "/package"): (
         "recovery_package.generated",
         "simulation",

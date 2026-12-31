@@ -29,6 +29,15 @@ export function permissionForPath(
   pathname: string,
 ): Permission {
 
+  if (
+    /^\/drills\/[^/]+\/[^/]+\/ai-analysis\/?$/i.test(
+      pathname.split(/[?#]/, 1)[0] ?? ''
+    )
+  ) {
+    return 'ai:analyze'
+  }
+
+
   const path = pathname
     .split(/[?#]/)[0]
     .replace(/\/+$/, '')
