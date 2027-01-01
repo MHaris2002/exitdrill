@@ -1,257 +1,355 @@
-# ExitDrill
 
-An evidence-linked operational resilience platform for modelling
-business dependencies, simulating disruption, verifying recovery
-datasets and generating AI-assisted resilience recommendations.
+<div align="center">
 
-## Overview
+# 🛡️ ExitDrill
 
-ExitDrill helps organisations explore whether critical business
-processes can remain available when systems or supporting
-dependencies become unavailable.
+### Evidence-Linked Business Operational Resilience Platform
 
-Unlike a conventional dependency map, ExitDrill combines
-deterministic disruption simulations with recorded recovery
-verification results.
+**Map dependencies. Simulate disruption. Verify recovery. Understand business impact.**
 
-An optional locally hosted language model provides explanatory
-analysis and recommendations without requiring a paid external
-AI API.
+![Version](https://img.shields.io/badge/Version-v0.1.0-176B60?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-MVP-2563EB?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-282%20Passing-16A34A?style=for-the-badge)
 
-## Core Features
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-Local%20AI-black?style=flat-square)
+![Qwen3](https://img.shields.io/badge/Qwen3-8B-7C3AED?style=flat-square)
 
-### Business Dependency Mapping
+[Overview](#-overview) ·
+[Features](#-core-capabilities) ·
+[Architecture](#-system-architecture) ·
+[Demo](#-application-showcase) ·
+[Installation](#-getting-started) ·
+[Testing](#-testing)
 
-- Interactive dependency graphs
-- Systems, datasets, resources and business processes
-- Alternative prerequisite groups
-- Critical process identification
-- Single point of failure analysis
-- Dependency graph revisions
+</div>
 
-### Disruption Simulation
+---
 
-- Model-only disruption scenarios
-- Evidence-linked disruption scenarios
-- Cascading dependency impact analysis
-- Baseline and scenario availability comparison
-- Available, unavailable and unknown states
-- Historical drill comparisons
+## 🎯 Overview
 
-### Recovery Verification
+ExitDrill is a full-stack operational resilience platform designed to
+help organisations understand how business processes may be affected
+when critical systems, resources or supporting datasets become unavailable.
 
-- CSV, JSON and XLSX dataset ingestion
-- Required column validation
-- Mandatory value verification
-- Unique identifier validation
-- Minimum record count checks
-- Relationship validation
-- Snapshot freshness requirements
-- Recovery evidence history and record inspection
+The platform combines deterministic dependency analysis, disruption
+simulation, recovery data verification and locally hosted AI-assisted
+analysis within a unified business resilience workspace.
 
-### AI Resilience Analyst
+Rather than simply assuming that a backup is available, ExitDrill
+can incorporate recorded recovery verification results into its
+disruption simulations.
 
-- Local inference using Ollama and Qwen3 8B
-- Structured executive summaries
-- Evidence-linked findings
-- Prioritised recommendations
-- Validated JSON responses using Pydantic
-- Anonymous component references
-- Explicit user confirmation before inference
-- Optional AI functionality
-- Permission-controlled generation
+![ExitDrill Operational Resilience Dashboard](docs/images/overview.png)
 
-The LLM does not determine simulation outcomes or modify
-recovery verification results.
+---
 
-### Reporting and Offline Recovery
+## 💡 The Problem
 
-- Business impact reports
-- Downloadable HTML reports
-- Portable offline recovery packages
-- Selected dataset exports
-- Integrity manifests
-- Historical simulation documentation
+Organisations frequently depend on interconnected systems, third-party
+services and business-critical datasets.
 
-### Authentication and Security
+A backup may exist, but its existence alone does not establish
+that the data satisfies recovery requirements.
 
-- Argon2id password hashing
-- Server-side session management
-- Hashed session tokens
-- Workspace membership isolation
-- Role-based access control
-- Trusted-origin validation
-- Login rate limiting
-- Audit logging
-- Account security activity
-- Security response headers
+ExitDrill explores three fundamental questions:
 
-## Technology Stack
+- Which business processes depend on a disrupted component?
+- Does the available recovery data satisfy configured recovery policies?
+- How does recovery evidence change modelled business availability?
 
-| Layer | Technology |
+---
+
+## 🚀 Core Capabilities
+
+| Capability | Description |
 |---|---|
-| Backend | Python, FastAPI |
-| Frontend | React, TypeScript, Vite |
-| Database | SQLite, SQLAlchemy |
-| Graph analysis | NetworkX |
-| Graph visualisation | React Flow |
-| Data processing | OpenPyXL, Python |
-| AI inference | Ollama, Qwen3 8B |
-| Validation | Pydantic |
-| Backend testing | Pytest |
-| Frontend quality checks | TypeScript, ESLint |
-| Version control | Git, GitHub |
+| 🕸️ Dependency mapping | Interactive graphs of systems, datasets, processes and resources |
+| ⚠️ Disruption simulation | Model component failures and cascading business impacts |
+| 🔍 Structural analysis | Identify single points of failure and critical dependencies |
+| 🛡️ Recovery verification | Evaluate datasets against configurable recovery policies |
+| 📊 Evidence-linked analysis | Incorporate recorded verification outcomes into simulations |
+| 🤖 Local AI analyst | Generate structured explanations and recommendations |
+| 📄 Impact reporting | Download business disruption assessment reports |
+| 📦 Offline recovery | Export selected recovery datasets and historical evidence |
+| 🔐 Access control | Workspace isolation, authentication and role-based permissions |
+| 📝 Audit activity | Record supported security and workspace operations |
 
-## System Architecture
+---
+
+## 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
-    UI[React and TypeScript Frontend]
-    API[FastAPI REST API]
-    AUTH[Authentication and Workspace Authorization]
-    DATA[Dataset Ingestion]
-    GRAPH[Dependency Graph Engine]
-    SIM[Disruption Simulation]
-    VERIFY[Recovery Verification]
-    REPORT[Reports and Recovery Packages]
-    FACTS[Evidence Extraction]
-    AI[Local Qwen3 via Ollama]
-    DB[(SQLite Database)]
+    UI["React + TypeScript Frontend"]
+    API["FastAPI REST API"]
+    AUTH["Authentication, RBAC & Audit Logging"]
 
     UI --> API
     API --> AUTH
-    AUTH --> DATA
-    AUTH --> GRAPH
-    AUTH --> SIM
-    AUTH --> VERIFY
-    AUTH --> REPORT
-    AUTH --> FACTS
 
-    DATA --> DB
+    AUTH --> INGEST["Dataset Ingestion"]
+    AUTH --> GRAPH["Dependency Graph Engine"]
+    AUTH --> SIM["Disruption Simulation Engine"]
+    AUTH --> VERIFY["Recovery Verification Engine"]
+    AUTH --> REPORT["Reporting & Recovery Packages"]
+    AUTH --> EVIDENCE["AI Evidence Extraction"]
+
+    INGEST --> DB[("SQLite / SQLAlchemy")]
     GRAPH --> DB
-    VERIFY --> DB
     SIM --> DB
+    VERIFY --> DB
 
     GRAPH --> SIM
     VERIFY --> SIM
 
-    DB --> FACTS
-    FACTS --> AI
-    AI --> API
+    DB --> EVIDENCE
+    EVIDENCE --> OLLAMA["Ollama Local Runtime"]
+    OLLAMA --> LLM["Qwen3 8B"]
+    LLM --> VALIDATE["Pydantic Output Validation"]
+    VALIDATE --> API
+
+    classDef interface fill:#176b60,stroke:#11564e,color:#ffffff
+    classDef engine fill:#dceaf5,stroke:#7296b8,color:#16364f
+    classDef ai fill:#eee6fa,stroke:#9872c7,color:#4b2777
+
+    class UI,API,AUTH interface
+    class INGEST,GRAPH,SIM,VERIFY,REPORT,DB engine
+    class EVIDENCE,OLLAMA,LLM,VALIDATE ai
 ```
 
-## Resilience Analysis Methodology
+The deterministic simulation and verification engines remain the
+source of truth. The language model provides advisory explanations
+after the underlying results have been calculated.
 
-ExitDrill represents dependencies through a directed dependency
-graph.
+---
 
-A requirement group may contain alternative prerequisites.
-At least one available alternative is needed to satisfy such
-a group, while all attached requirement groups must be satisfied
-for a dependent component to be modelled as available.
+## 🖥️ Application Showcase
 
-The deterministic simulation engine evaluates availability
-under declared disruption scenarios.
+### 1. Interactive Dependency Mapping
 
-Evidence-linked simulations incorporate recorded recovery
-verification outcomes when determining modelled dataset
-availability.
+Model relationships between business-critical systems and processes,
+identify prerequisite groups and inspect single points of failure.
 
-AI-generated explanations are produced after simulation
-and evidence extraction.
+![Interactive Business Dependency Map](docs/images/dependency-map.png)
 
-## Getting Started
+### 2. Evidence-Linked Disruption Analysis
+
+Compare declared availability assumptions with recorded recovery
+verification evidence.
+
+![Disruption Drill Comparison](docs/images/drill-comparison.png)
+
+### 3. Recovery Verification
+
+Configure recovery requirements, execute dataset verification and
+inspect affected records without modifying historical results.
+
+![Recovery Verification Results](docs/images/recovery-verification.png)
+
+### 4. Local AI Resilience Analyst
+
+Generate structured findings and prioritised recommendations using
+Qwen3 8B, with clickable evidence references.
+
+![AI Resilience Analyst](docs/images/ai-analysis.png)
+
+---
+
+## 📊 Demonstration Case Study
+
+### CRM System Outage
+
+A synthetic field services business depends on a CRM system,
+customer data backup and scheduling system to operate its
+critical Job Dispatch process.
+
+Two disruption drills demonstrate the importance of recovery
+evidence.
+
+| Scenario | Customer backup | Critical process availability |
+|---|---|---:|
+| Model-only simulation | Assumed available | 100% |
+| Evidence-linked simulation | Failed recovery verification | 0% |
+
+In the evidence-linked scenario, the customer backup fails a
+mandatory data quality check. When the CRM system is simulated
+as unavailable, the critical Job Dispatch process loses its
+alternative customer data dependency.
+
+This demonstrates how evidence-linked simulations can expose
+weaknesses that assumption-based modelling may overlook.
+
+These percentages describe modelled availability in a synthetic
+scenario, not measured production uptime.
+
+---
+
+## 🧠 AI Resilience Analysis
+
+ExitDrill integrates an optional local language model through Ollama.
+
+```mermaid
+flowchart LR
+    SIM["Saved Simulation"]
+    FACTS["Structured Evidence Facts"]
+    MODEL["Qwen3 8B"]
+    SCHEMA["Schema & Reference Validation"]
+    UI["AI Analysis Interface"]
+
+    SIM --> FACTS --> MODEL --> SCHEMA --> UI
+```
+
+### AI capabilities
+
+- Executive summaries based on saved disruption evidence.
+- Evidence-linked findings.
+- Prioritised recommendations.
+- Structured JSON generation.
+- Pydantic response validation.
+- Anonymous component identifiers.
+- Permission-controlled inference.
+
+Raw customer records are not included in the model prompt.
+
+No OpenAI or Anthropic API key is required. AI inference runs
+through the local Ollama service.
+
+AI outputs are advisory and may contain semantic inaccuracies.
+They do not modify deterministic simulation outcomes.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| 🐍 Backend | Python 3.13, FastAPI, Uvicorn |
+| ⚛️ Frontend | React, TypeScript, Vite |
+| 🗄️ Database | SQLite, SQLAlchemy |
+| 🕸️ Graph analytics | NetworkX |
+| 📐 Visualisation | React Flow |
+| 📁 Data ingestion | CSV, JSON, OpenPyXL |
+| 🤖 Local AI | Ollama, Qwen3 8B |
+| ✅ Data validation | Pydantic |
+| 🔐 Security | Argon2id, server-side sessions, RBAC |
+| 🧪 Testing | Pytest, ESLint, TypeScript |
+| 🔧 Version control | Git, GitHub |
+
+---
+
+## 🔐 Security and Access Control
+
+ExitDrill implements backend-enforced workspace authorization.
+
+| Capability | Owner | Administrator | Analyst | Viewer |
+|---|:---:|:---:|:---:|:---:|
+| View workspace and simulation metadata | ✅ | ✅ | ✅ | ✅ |
+| Inspect dataset records | ✅ | ✅ | ✅ | ❌ |
+| Modify resilience configuration | ✅ | ✅ | ❌ | ❌ |
+| Execute disruption drills | ✅ | ✅ | ✅ | ❌ |
+| Generate AI analysis | ✅ | ✅ | ❌ | ❌ |
+| Download impact reports | ✅ | ✅ | ✅ | ❌ |
+| Export recovery packages | ✅ | ✅ | ❌ | ❌ |
+| Inspect workspace audit activity | ✅ | ✅ | ❌ | ❌ |
+| Manage workspace members | ✅ | ❌ | ❌ | ❌ |
+
+Additional security controls include:
+
+- Argon2id password hashing.
+- Hashed server-side session tokens.
+- Workspace membership isolation.
+- Trusted-origin request validation.
+- Login rate limiting.
+- Security response headers.
+- Workspace and account security event logging.
+
+---
+
+## 📂 Project Structure
+
+```text
+exitdrill/
+├── backend/
+│   ├── app/
+│   │   ├── engine/
+│   │   ├── ai_analysis.py
+│   │   ├── ai_evidence.py
+│   │   ├── ai_api.py
+│   │   ├── authorization.py
+│   │   ├── permissions.py
+│   │   └── main.py
+│   └── tests/
+├── frontend/
+│   ├── src/
+│   │   ├── access/
+│   │   ├── auth/
+│   │   ├── components/
+│   │   ├── domain/
+│   │   ├── pages/
+│   │   └── api.ts
+│   └── package.json
+├── docs/
+│   └── images/
+├── pyproject.toml
+└── README.md
+```
+
+Selected directories and modules are shown for brevity.
+
+---
+
+## ⚙️ Getting Started
 
 ### Prerequisites
 
 - Python 3.13
 - Git
-- Node.js and npm compatible with the frontend's locked
-  dependencies
-- Ollama, if local AI inference is required
+- Node.js and npm compatible with the locked frontend dependencies
+- Ollama (optional, for AI analysis)
 
-### Backend Setup
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/MHaris2002/exitdrill.git
 cd exitdrill
+```
 
+Repository access is required while the project is private.
+
+### 2. Set up the Python environment
+
+```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
-
 python -m pip install -e ".[dev]"
 ```
 
-Access to the repository is required if it is private.
-
-### Local Development Configuration
+### 3. Configure local development
 
 ```bash
 export EXITDRILL_AUTH_ORIGIN="http://127.0.0.1:5173"
 export EXITDRILL_ALLOW_INSECURE_LOCAL_AUTH=1
 ```
 
-The insecure local authentication option is intended only
-for local development over HTTP.
+The insecure authentication option is intended exclusively for
+local HTTP development.
 
-### User Account Setup
+The default database is stored in `data/exitdrill.db`.
 
-Use the local account management utility:
+An alternative SQLAlchemy database URL can be configured using
+`EXITDRILL_DATABASE_URL`.
 
-```bash
-python -m backend.app.manage_users --help
-```
+### 4. Optional: Configure local AI
 
-Create a local demonstration account using the utility's
-account creation command.
-
-Passwords must not be committed to the repository or
-shared through command logs.
-
-### Start the Backend
-
-```bash
-python -m uvicorn backend.app.main:app \
-  --host 127.0.0.1 \
-  --port 8000 \
-  --reload
-```
-
-API documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-### Start the Frontend
-
-In a separate terminal:
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Open:
-
-```text
-http://127.0.0.1:5173
-```
-
-## Optional Local AI Setup
-
-Install Ollama and download the model:
+Install Ollama, start its local service and download Qwen3:
 
 ```bash
 ollama pull qwen3:8b
-```
-
-Ensure that the Ollama service is running.
-
-Verify model availability:
-
-```bash
 ollama list
 ```
 
@@ -261,36 +359,67 @@ Enable AI analysis before starting the backend:
 export EXITDRILL_AI_ENABLED=1
 ```
 
-ExitDrill communicates with the local Ollama service through
-its loopback HTTP API.
+Without this option, the core resilience functionality remains
+available.
 
-No OpenAI or Anthropic API key is required.
-
-The core simulation and recovery verification functionality
-does not depend on an active language model.
-
-## Example Workflow
-
-1. Create a workspace.
-2. Import synthetic business datasets.
-3. Construct a business dependency graph.
-4. Identify critical business processes.
-5. Configure a recovery verification policy.
-6. Execute recovery verification.
-7. Run a model-only or evidence-linked disruption drill.
-8. Inspect the cascading impact on critical processes.
-9. Optionally generate local AI analysis.
-10. Download an impact report or offline recovery package.
-
-## Testing
-
-Run the backend regression suite:
+### 5. Start the backend
 
 ```bash
-python -m pytest -v
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Run frontend checks:
+### 6. Create a local user account
+
+In a separate terminal, activate the virtual environment and use:
+
+```bash
+python -m backend.app.manage_users --email demo@example.com --name "Demo User"
+```
+
+Choose a password when prompted.
+
+Use the same database configuration for the backend and account
+management utility.
+
+### 7. Start the frontend
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+| Service | Local address |
+|---|---|
+| Frontend | `http://127.0.0.1:5173` |
+| Backend API | `http://127.0.0.1:8000` |
+| API documentation | `http://127.0.0.1:8000/docs` |
+| Ollama | `http://127.0.0.1:11434` |
+
+Use `127.0.0.1` consistently for local development.
+
+---
+
+## 🧪 Testing
+
+![Backend Tests](https://img.shields.io/badge/Backend%20Tests-282%20Passed-success?style=for-the-badge)
+![Lint](https://img.shields.io/badge/ESLint-Passed-success?style=for-the-badge)
+![Build](https://img.shields.io/badge/Production%20Build-Passed-success?style=for-the-badge)
+
+During v0.1.0 release preparation:
+
+- All 282 automated backend tests passed.
+- Frontend ESLint checks passed.
+- TypeScript compilation and Vite production build completed.
+- Real local Qwen3 inference was successfully tested.
+
+### Backend tests
+
+```bash
+python -m pytest -q
+```
+
+### Frontend validation
 
 ```bash
 cd frontend
@@ -298,54 +427,35 @@ npm run lint
 npm run build
 ```
 
-The backend test suite covers API behaviour, data ingestion,
-dependency analysis, simulation logic, recovery verification,
-authentication, authorization, audit logging and AI response
-validation.
+The automated AI tests use mocked model responses for reproducibility.
 
-Automated AI tests use mocked model responses for
-repeatability.
+---
 
-## Design Principles
+## ⚠️ Limitations
 
-- Deterministic computation remains the source of truth.
-- Unknown availability is not treated as available.
-- Recovery evidence is distinguished from declared assumptions.
-- Historical verification does not establish live recovery.
-- Raw customer records are not included in AI analysis prompts.
-- AI recommendations require human review.
-- Workspace access is enforced by the backend.
-
-## Limitations
-
-ExitDrill v0.1.0 is a local-development MVP and is not
-presented as a production-certified resilience platform.
+ExitDrill v0.1.0 is a functional local-development MVP.
 
 - Simulations do not disrupt live systems.
-- Dataset verification cannot independently establish
-  complete operational readiness or evidence provenance.
-- AI-generated statements may contain semantic inaccuracies,
-  even when their evidence references are valid.
-- AI analysis is limited to supported simulation structures
-  and a bounded number of extracted evidence facts.
-- Recovery packages are not encrypted by the application.
-- Local development authentication must not be exposed
-  publicly.
-- Production deployment would require additional security,
-  operational validation and infrastructure hardening.
+- Recovery verification does not establish complete operational readiness.
+- AI recommendations require human review.
+- Valid evidence references do not guarantee correct model interpretation.
+- Offline recovery packages are not encrypted by the application.
+- Public production deployment requires additional security and infrastructure hardening.
 
-Use synthetic demonstration data during development.
+Use synthetic data for development and demonstration.
 
-## Project Status
+---
 
-Version: 0.1.0
+## 👤 Author
 
-Functional MVP for operational resilience modelling,
-evidence-linked disruption analysis and local AI-assisted
-decision support.
+**Muhammad Haris**
 
-## Author
+[![GitHub](https://img.shields.io/badge/GitHub-MHaris2002-181717?style=for-the-badge&logo=github)](https://github.com/MHaris2002)
 
-Muhammad Haris
+---
 
-MSc Artificial Intelligence Technology
+<div align="center">
+
+**ExitDrill — Model disruption. Evaluate recovery evidence. Inform resilience decisions.**
+
+</div>
